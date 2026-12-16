@@ -16,7 +16,10 @@ from app.schemas.datasources import (
 from app.models.upload import UploadMetadata
 from app.services.datasource_service import DataSourceService
 
+from .snapshot import router as snapshot_router
+
 router = APIRouter()
+router.include_router(snapshot_router)
 
 
 @router.post("/upload", response_model=APIResponse[FileUploadResponse], summary="Upload business data file for automated profiling")

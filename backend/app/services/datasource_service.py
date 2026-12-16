@@ -17,6 +17,7 @@ from app.schemas.datasources import (
     ProcessUploadResponse,
 )
 from app.db.session import engine
+from app.source_schema import CANONICAL_SIGNATURES, SYNONYM_MAP, normalize
 
 logger = logging.getLogger("insightdi.datasources")
 
@@ -25,136 +26,6 @@ UPLOAD_DIR = os.path.join(
     "uploads",
 )
 os.makedirs(UPLOAD_DIR, exist_ok=True)
-
-# Canonical signatures for dataset classification
-CANONICAL_SIGNATURES: Dict[str, List[str]] = {
-    "CUSTOMERS": [
-        "customer_id",
-        "age_group",
-        "gender",
-        "city",
-        "state",
-        "customer_segment",
-        "loyalty_status",
-        "preferred_payment_method",
-        "registration_date",
-    ],
-    "PRODUCTS": [
-        "product_id",
-        "product_name",
-        "category",
-        "brand",
-        "cost_price",
-        "selling_price",
-        "current_stock",
-        "reorder_level",
-        "rating",
-    ],
-    "SALES": [
-        "order_id",
-        "customer_id",
-        "order_date",
-        "order_status",
-        "channel",
-        "payment_method",
-        "total_amount",
-        "refund_amount",
-        "return_date",
-    ],
-    "INVENTORY": [
-        "inventory_id",
-        "product_id",
-        "date",
-        "opening_stock",
-        "units_sold",
-        "restocked_units",
-        "closing_stock",
-        "stockout_flag",
-    ],
-    "MARKETING": [
-        "marketing_id",
-        "date",
-        "channel",
-        "spend",
-        "impressions",
-        "clicks",
-        "conversions",
-    ],
-    "COMPETITORS": [
-        "competitor_id",
-        "date",
-        "product_id",
-        "competitor_name",
-        "competitor_price",
-        "competitor_discount",
-        "competitor_rating",
-        "availability",
-    ],
-    "PROMOTIONS": [
-        "promotion_id",
-        "promotion_name",
-        "start_date",
-        "end_date",
-        "discount_pct",
-        "promotion_type",
-        "festival",
-    ],
-}
-
-# Synonyms for intelligent column mapping
-SYNONYM_MAP: Dict[str, List[str]] = {
-    # Customer fields
-    "customer_id": ["cust_id", "cust_no", "customer_no", "client_id", "user_id", "id", "customer", "customerid"],
-    "customer_segment": ["segment", "customer_type", "tier", "group", "user_segment", "cohort"],
-    "loyalty_status": ["loyalty_tier", "loyalty", "membership", "tier_level"],
-    "preferred_payment_method": ["payment_pref", "payment_method", "payment_type", "payment_mode"],
-    "registration_date": ["signup_date", "date_joined", "created_at", "registered_on", "reg_date", "join_date", "signup"],
-    "city": ["town", "location_city", "customer_city", "city_name"],
-    "state": ["province", "region", "customer_state", "state_name"],
-    "gender": ["sex"],
-    "age_group": ["age", "age_bracket", "age_range"],
-    
-    # Product fields
-    "product_id": ["sku", "item_id", "prod_id", "product_code", "item_code", "productid"],
-    "product_name": ["title", "item_name", "product_title", "description", "name", "item_title", "item_desc"],
-    "category": ["dept", "department", "product_category", "cat"],
-    "brand": ["manufacturer", "make", "brand_name", "vendor"],
-    "cost_price": ["cost", "unit_cost", "purchase_price", "cogs", "wholesale_price", "buying_price"],
-    "selling_price": ["price", "unit_price", "sale_price", "mrp", "retail_price", "list_price"],
-    "current_stock": ["stock", "qty_available", "inventory_level", "quantity", "units_in_stock", "stock_quantity", "stock_qty"],
-    "reorder_level": ["reorder_point", "min_stock", "threshold", "buffer_level", "safety_stock"],
-    "rating": ["stars", "score", "avg_rating", "product_rating"],
-
-    # Order fields
-    "order_id": ["order_no", "invoice_no", "transaction_id", "order_number", "orderid", "txn_id"],
-    "order_date": ["date", "transaction_date", "purchase_date", "created_at", "orderdate", "placed_at"],
-    "order_status": ["status", "fulfillment_status", "delivery_status"],
-    "channel": ["sales_channel", "source", "platform", "store"],
-    "total_amount": ["revenue", "order_total", "amount", "total_price", "sales_amount", "grand_total", "total"],
-    "refund_amount": ["refund", "return_amount", "refunded"],
-    "return_date": ["refund_date", "returned_at", "return_time"],
-
-    # Inventory fields
-    "opening_stock": ["start_stock", "beginning_inventory", "open_units"],
-    "units_sold": ["sold_qty", "qty_sold", "units_out"],
-    "restocked_units": ["restock", "units_in", "received_units", "restock_qty"],
-    "closing_stock": ["end_stock", "ending_inventory", "final_stock"],
-    "stockout_flag": ["out_of_stock", "is_stockout", "stockout"],
-
-    # Marketing fields
-    "spend": ["ad_spend", "cost", "marketing_spend", "budget_spent", "expenses"],
-    "impressions": ["views", "ad_views", "impr"],
-    "clicks": ["ad_clicks", "tap_count"],
-    "conversions": ["leads", "sales_count", "acquisitions", "orders_generated"],
-
-    # Competitor fields
-    "competitor_name": ["competitor", "seller_name", "vendor_name", "rival"],
-    "competitor_price": ["comp_price", "market_price", "rival_price", "external_price"],
-    "competitor_discount": ["comp_discount", "market_discount"],
-    "competitor_rating": ["comp_rating", "market_rating"],
-    "availability": ["stock_status", "in_stock", "available"],
-}
-
 
 class DataSourceService:
     @staticmethod
@@ -173,7 +44,7 @@ class DataSourceService:
     @staticmethod
     def classify_dataset_type(columns: List[str]) -> Tuple[str, float]:
         """Infer what kind of dataset this is based on column names."""
-        normalized_cols = {c.strip().lower().replace(" ", "_"): c for c in columns}
+        normalized_cols = {normalize(c): c for c in columns}
         col_names = set(normalized_cols.keys())
 
         best_type = "SALES"
@@ -183,12 +54,12 @@ class DataSourceService:
             matched_count = 0
             for c_col in canonical_cols:
                 # Direct match
-                if c_col in col_names:
+                if normalize(c_col) in col_names:
                     matched_count += 1
                     continue
                 # Synonym match
                 synonyms = SYNONYM_MAP.get(c_col, [])
-                if any(syn in col_names for syn in synonyms):
+                if any(normalize(syn) in col_names for syn in synonyms):
                     matched_count += 1
 
             score = matched_count / len(canonical_cols)
@@ -216,8 +87,9 @@ class DataSourceService:
             confidence = 0.0
 
             # 1. Exact match
-            if col_norm in canonical_cols and col_norm not in used_canonicals:
-                matched_canonical = col_norm
+            exact = next((c for c in canonical_cols if normalize(c) == normalize(col)), None)
+            if exact and exact not in used_canonicals:
+                matched_canonical = exact
                 confidence = 1.0
             else:
                 # 2. Synonym dictionary match
@@ -225,7 +97,7 @@ class DataSourceService:
                     if c_col in used_canonicals:
                         continue
                     synonyms = SYNONYM_MAP.get(c_col, [])
-                    if col_norm in synonyms:
+                    if any(normalize(col) == normalize(s) for s in synonyms):
                         matched_canonical = c_col
                         confidence = 0.95
                         break
@@ -290,7 +162,7 @@ class DataSourceService:
         mappings = DataSourceService.suggest_schema_mappings(detected_type, detected_columns)
 
         # Extract sample records
-        sample_df = df.head(5).where(pd.notnull(df.head(5)), None)
+        sample_df = df.head(5).astype(object).where(pd.notnull(df.head(5)), None)
         sample_records = sample_df.to_dict(orient="records")
 
         # Save record in upload_metadata
@@ -530,6 +402,8 @@ class DataSourceService:
 
         if apply_imputation:
             for col in mapped_df.columns:
+                if col.endswith("_id") or col == "return_date":
+                    continue
                 if mapped_df[col].isnull().sum() > 0:
                     if pd.api.types.is_numeric_dtype(mapped_df[col]):
                         median_val = mapped_df[col].median()
@@ -560,6 +434,7 @@ class DataSourceService:
             "CUSTOMERS": "customers",
             "PRODUCTS": "products",
             "SALES": "orders",
+            "ORDER_ITEMS": "order_items",
             "INVENTORY": "inventory",
             "MARKETING": "marketing",
             "COMPETITORS": "competitors",
@@ -567,11 +442,20 @@ class DataSourceService:
         }
         target_table = target_table_map.get(upload_meta.detected_type, "customers")
 
+        if target_table == "inventory" and "stockout_flag" in mapped_df:
+            flags = mapped_df["stockout_flag"].astype(str).str.lower().map(
+                {"true": True, "false": False, "1": True, "0": False}
+            )
+            if flags.isna().any():
+                raise ValueError("Invalid stockout flag")
+            mapped_df["stockout_flag"] = flags
+
         # 4. Filter out existing primary key records if already in DB to avoid integrity errors
         pk_col_map = {
             "customers": "customer_id",
             "products": "product_id",
             "orders": "order_id",
+            "order_items": "order_item_id",
             "inventory": "inventory_id",
             "marketing": "marketing_id",
             "competitors": "competitor_id",

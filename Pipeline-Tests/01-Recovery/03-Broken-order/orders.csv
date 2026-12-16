@@ -1,0 +1,4 @@
+﻿Invoice No,BuyerCode,TransactionDate,order_status,channel,payment_method,promotion_id,total_amount,refund_amount,return_date
+LAB61C-O0,LAB61C-C1,2026-12-04,Delivered,Direct Website,UPI,,700,0,
+LAB61C-O1,LAB61C-C2,2026-12-05,Delivered,Direct Website,UPI,LAB61C-PROM,1080,0,
+LAB61C-O2,LAB61C-C3,2026-12-06,Delivered,Direct Website,UPI,LAB61C-PROM,1260,0,

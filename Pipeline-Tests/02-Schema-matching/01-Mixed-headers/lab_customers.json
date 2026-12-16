@@ -1,0 +1,35 @@
+[
+  {
+    "Shopper Identifier": "LAB61E-C1",
+    "age_group": "25-34",
+    "gender": "Female",
+    "Municipality": "Pune",
+    "state": "Maharashtra",
+    "customer_segment": "Loyal",
+    "loyalty_status": "Silver",
+    "preferred_payment_method": "UPI",
+    "registration_date": "2026-09-01"
+  },
+  {
+    "Shopper Identifier": "LAB61E-C2",
+    "age_group": "25-34",
+    "gender": "Female",
+    "Municipality": "Pune",
+    "state": "Maharashtra",
+    "customer_segment": "Loyal",
+    "loyalty_status": "Silver",
+    "preferred_payment_method": "UPI",
+    "registration_date": "2026-09-01"
+  },
+  {
+    "Shopper Identifier": "LAB61E-C3",
+    "age_group": "25-34",
+    "gender": "Female",
+    "Municipality": "Pune",
+    "state": "Maharashtra",
+    "customer_segment": "Loyal",
+    "loyalty_status": "Silver",
+    "preferred_payment_method": "UPI",
+    "registration_date": "2026-09-01"
+  }
+]

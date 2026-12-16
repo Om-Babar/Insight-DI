@@ -1,0 +1,2 @@
+﻿inventory_id,SKU,date,opening_stock,units_sold,restocked_units,closing_stock,stockout_flag
+LAB61G-I00,LAB61-SHOPSKU,2026-12-04,5,1,0,4,0

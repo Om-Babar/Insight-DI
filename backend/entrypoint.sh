@@ -56,25 +56,17 @@ from scripts.migrate_sqlite_to_postgres import run_migration
 db_url = os.environ.get("DATABASE_URL", "postgresql+psycopg2://postgres:postgres@postgres:5432/insightdi")
 engine = create_engine(db_url, pool_pre_ping=True)
 
-needs_migration = False
-try:
-    with engine.connect() as conn:
-        res = conn.execute(text("SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name='products'")).scalar()
-        if res == 0:
-            needs_migration = True
-        else:
-            cnt = conn.execute(text("SELECT count(*) FROM products")).scalar()
-            if cnt == 0:
-                needs_migration = True
-except Exception as e:
-    print(f"Notice during migration check: {e}")
-    needs_migration = True
+# An existing empty table can be intentional, for example during validation tests.
+with engine.connect() as conn:
+    needs_migration = conn.execute(text(
+        "SELECT to_regclass('public.products') IS NULL"
+    )).scalar_one()
 
 if needs_migration:
-    print("Database tables empty or uninitialized. Triggering SQLite -> PostgreSQL migration...")
+    print("Database uninitialized. Triggering SQLite -> PostgreSQL migration...")
     run_migration()
 else:
-    print("Database already populated. Skipping initial migration.")
+    print("Database schema exists. Skipping initial migration.")
 EOF
 
 echo "=== Starting InsightDI FastAPI Application ==="

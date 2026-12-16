@@ -1,0 +1,4 @@
+marketing_id,date,channel,spend,impressions,clicks,conversions
+TEST26-M0,2026-12-04,Demo Search,100,1000,50,1
+TEST26-M1,2026-12-05,Demo Search,100,1000,50,1
+TEST26-M2,2026-12-06,Demo Search,100,1000,50,1

@@ -288,16 +288,79 @@ export const api = {
   copilot: (question: string) =>
     request<T.CopilotAnswer>("/api/v1/chatbot/query", { method: "POST", body: JSON.stringify({ query: question, include_history: false }) }, () => preview.copilot(question)),
     
-  uploadDataset: (file: File) => {
+  snapshot: (files: File[], digest?: string, source = "") => {
+    const body = new FormData();
+    files.forEach(file => body.append("files", file));
+    const params = new URLSearchParams();
+    if (digest) params.set("commit", digest);
+    if (source.trim()) params.set("source", source.trim());
+    return request<{
+      digest: string;
+      committed: boolean;
+      inserted?: number;
+      updated?: number;
+      unchanged?: number;
+      new_rows?: number;
+      recovered?: number;
+      waiting?: Record<string, number>;
+      drift?: Record<string, { version: number; accepted: boolean; changes: string[]; confidence: Record<string, number> }>;
+      identity_matches?: Record<string, number>;
+      duplicates: number;
+      quarantined: number;
+      reasons: Record<string, number>;
+      summary: { orders: number; customers: number; sales: number;
+        products: { product_id: string; product_name: string; units: number; sales: number; customers: number }[] };
+      rows: number;
+      resolved: number;
+      warnings: string[];
+      relationships: { child: string; field: string; parent: string; declared: boolean }[];
+      profiles: Record<string, { source: string; rows: number; mapping: Record<string, string>; methods?: Record<string, string>; ignored: string[] }>;
+    }>(`/api/v1/datasources/snapshot${params.size ? "?" + params.toString() : ""}`, { method: "POST", body });
+  },
+
+  uploadDataset: async (file: File): Promise<T.DatasetProfile> => {
     const fd = new FormData();
     fd.append("file", file);
-    return request<T.DatasetProfile>("/api/v1/datasources/upload", { method: "POST", body: fd }, () => preview.profile(file));
+    const upload = await request<{
+      upload_id: number; filename: string; detected_type: string; detection_confidence: number;
+      row_count: number; column_count: number; sample_records: Record<string, unknown>[];
+      suggested_mappings: { source_column: string; canonical_column: string | null; confidence: number }[];
+    }>("/api/v1/datasources/upload", { method: "POST", body: fd });
+    if (!Array.isArray(upload?.suggested_mappings)) throw new ApiError("Upload returned no column mappings.");
+    const quality = await request<{
+      overall_score: number;
+      issues: { issue_type: string; field: string; impacted_rows: number; description: string }[];
+    }>(`/api/v1/datasources/${upload.upload_id}/quality-report`);
+    if (!Array.isArray(quality?.issues)) throw new ApiError("Quality report is incomplete.");
+    const mapping = upload.suggested_mappings.map(m => ({
+      source_column: m.source_column, target_field: m.canonical_column || null,
+      confidence: m.confidence, sample: String(upload.sample_records?.[0]?.[m.source_column] ?? ""),
+    }));
+    return {
+      id: String(upload.upload_id), filename: upload.filename, rows: upload.row_count,
+      columns: upload.column_count, detected_type: upload.detected_type,
+      type_confidence: upload.detection_confidence, quality_score: quality.overall_score,
+      mapping, target_fields: mapping.flatMap(m => m.target_field ? [m.target_field] : []),
+      issues: quality.issues.map(i => ({
+        kind: i.issue_type === "duplicates" ? "duplicate" : i.issue_type === "missing_values" ? "missing"
+          : i.issue_type === "broken_fk" ? "relationship" : "invalid",
+        column: i.field, count: i.impacted_rows, detail: i.description,
+      })),
+    };
   },
-  
-  ingestDataset: (id: string, mapping: T.ColumnMapping[], fixes: string[]) =>
-    request<{ status: string }>(`/api/v1/datasources/${id}/process`, { method: "POST", body: JSON.stringify({ apply_imputation: true, drop_duplicates: true, standardize_dates: true }) }, () => ({ status: "ingested" })),
-    
-  datasetHistory: () => request<T.UploadHistoryItem[]>("/api/v1/datasources/history", undefined, preview.history),
+
+  ingestDataset: (id: string, _mapping: T.ColumnMapping[], _fixes: string[]) =>
+    request<{ status: string }>(`/api/v1/datasources/${id}/process`, { method: "POST",
+      body: JSON.stringify({ apply_imputation: true, drop_duplicates: true, standardize_dates: true }) }),
+
+  datasetHistory: () => request<T.UploadHistoryItem[]>("/api/v1/datasources/history", undefined, undefined,
+    (entries: T.UploadHistoryItem[]) => entries.map(entry => ({
+      ...entry,
+      id: String(entry.upload_id ?? entry.id),
+      rows: entry.row_count ?? entry.rows,
+      status: ({ PROCESSED: "ingested", ERROR: "failed", UPLOADED: "pending_review",
+        VALIDATED: "pending_review", MAPPED: "pending_review" } as Record<string, T.UploadHistoryItem["status"]>)[entry.status] ?? entry.status,
+    }))),
   
   reports: () => request<T.ReportItem[]>("/api/v1/chatbot/report/generate", { method: "POST", body: JSON.stringify({ format: "json", focus_areas: ["sales"] }) }, preview.reports),
   

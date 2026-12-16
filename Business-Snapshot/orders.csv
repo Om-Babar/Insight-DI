@@ -1,0 +1,4 @@
+Invoice No,BuyerCode,TransactionDate,order_status,channel,payment_method,promotion_id,total_amount,refund_amount,return_date
+TEST26-O0,TEST26-C1,04-12-26,Delivered,Direct Website,UPI,,700,0,
+TEST26-O1,TEST26-C2,05-12-26,Delivered,Direct Website,UPI,TEST26-PROM,1080,0,
+TEST26-O2,TEST26-C3,06-12-26,Delivered,Direct Website,UPI,TEST26-PROM,1260,0,

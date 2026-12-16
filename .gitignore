@@ -58,3 +58,6 @@ Thumbs.db
 scripts/.child_pids
 *.pid
 
+
+# Local exports from the snapshot validator
+/backend/uploads/validated_snapshot_*/

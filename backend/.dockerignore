@@ -13,3 +13,5 @@ htmlcov
 .gitignore
 *.backup
 tests
+
+uploads/validated_snapshot_*/

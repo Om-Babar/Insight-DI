@@ -1,0 +1,29 @@
+[
+  {
+    "marketing_id": "LAB61E-M0",
+    "date": "2026-12-04",
+    "channel": "LAB61E",
+    "Advertising Expenditure": "100",
+    "impressions": "1000",
+    "clicks": "50",
+    "conversions": "1"
+  },
+  {
+    "marketing_id": "LAB61E-M1",
+    "date": "2026-12-05",
+    "channel": "LAB61E",
+    "Advertising Expenditure": "100",
+    "impressions": "1000",
+    "clicks": "50",
+    "conversions": "1"
+  },
+  {
+    "marketing_id": "LAB61E-M2",
+    "date": "2026-12-06",
+    "channel": "LAB61E",
+    "Advertising Expenditure": "100",
+    "impressions": "1000",
+    "clicks": "50",
+    "conversions": "1"
+  }
+]

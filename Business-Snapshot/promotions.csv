@@ -1,0 +1,2 @@
+promotion_id,promotion_name,start_date,end_date,discount_pct,promotion_type,festival
+TEST26-PROM,Weekend Sale,2026-12-05,2026-12-06,10,Seasonal,weekend
