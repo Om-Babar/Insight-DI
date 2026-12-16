@@ -1,0 +1,51 @@
+product_id,product_name,category,brand,cost_price,selling_price,current_stock,reorder_level,rating
+PROD0001,VidyaPublishing Modern Indian History,Books,VidyaPublishing,758.79,1023.66,32,23,4.9
+PROD0002,AyurGlow Herbal Face Wash,Beauty & Personal Care,AyurGlow,247.78,336.91,104,29,4.2
+PROD0003,AeroTrack Badminton Racket Set,Sports,AeroTrack,1248.73,1980.14,66,30,3.7
+PROD0004,Modish Aviator Sunglasses,Accessories,Modish,1699.98,2474.82,70,29,4.3
+PROD0005,FarmPristine Raw Honey 500g,Grocery,FarmPristine,410.41,499.94,196,61,3.8
+PROD0006,AeroTrack Resistance Bands Set,Sports,AeroTrack,957.94,1249.54,72,17,4.3
+PROD0007,RasoiKing Glass Water Bottle Set,Home & Kitchen,RasoiKing,3003.14,4460.11,53,26,4.4
+PROD0008,ChicFab Polo T-Shirt,Fashion,ChicFab,1482.91,2592.2,138,35,3.9
+PROD0009,NaturalEssence Vitamin C Serum,Beauty & Personal Care,NaturalEssence,606.42,852.65,160,33,3.9
+PROD0010,GyanKosh Data Analytics Essentials,Books,GyanKosh,287.12,347.63,131,39,3.7
+PROD0011,FarmPristine Organic Green Tea,Grocery,FarmPristine,113.49,126.33,146,80,4.0
+PROD0012,UrbanNest Stainless Steel Kadhai,Home & Kitchen,UrbanNest,347.93,446.56,67,26,4.6
+PROD0013,IndoPrints Mindful Living,Books,IndoPrints,182.11,235.04,66,27,4.4
+PROD0014,VidyaPublishing Financial Freedom Handbook,Books,VidyaPublishing,150.4,219.41,25,19,4.0
+PROD0015,UrbanChic Classic Analog Watch,Accessories,UrbanChic,414.38,639.84,121,29,3.6
+PROD0016,SteelCraft Stainless Steel Kadhai,Home & Kitchen,SteelCraft,766.49,1013.87,74,33,3.7
+PROD0017,AgileFit Resistance Bands Set,Sports,AgileFit,979.57,1543.44,21,20,3.6
+PROD0018,GramShree Almonds 500g,Grocery,GramShree,88.59,98.29,76,46,4.2
+PROD0019,AyurGlow Herbal Face Wash,Beauty & Personal Care,AyurGlow,239.51,327.46,63,24,3.1
+PROD0020,NaturalEssence Vitamin C Serum,Beauty & Personal Care,NaturalEssence,617.13,1033.45,180,41,4.1
+PROD0021,AuraTech USB-C Hub,Electronics,AuraTech,4911.67,5848.26,68,28,3.7
+PROD0022,GrihaComfort Stainless Steel Kadhai,Home & Kitchen,GrihaComfort,4342.9,6020.72,66,35,4.9
+PROD0023,DesiHarvest Whole Wheat Flour 5kg,Grocery,DesiHarvest,493.07,573.78,230,57,4.3
+PROD0024,UrbanChic Aviator Sunglasses,Accessories,UrbanChic,507.44,757.58,49,36,4.3
+PROD0025,GyanKosh Modern Indian History,Books,GyanKosh,124.69,155.82,83,32,4.9
+PROD0026,KalaKriti Casual Hoodie,Fashion,KalaKriti,577.35,1033.17,83,19,4.1
+PROD0027,ProGear Yoga Mat 6mm,Sports,ProGear,2613.39,3424.93,57,26,3.5
+PROD0028,AuraTech Wireless Earbuds,Electronics,AuraTech,839.84,1174.32,46,22,4.1
+PROD0029,DronaActive Hydration Bottle,Sports,DronaActive,4339.78,6239.17,58,13,4.0
+PROD0030,UrbanNest Non-Stick Fry Pan,Home & Kitchen,UrbanNest,1691.23,2263.59,95,18,3.3
+PROD0031,AyurGlow Herbal Face Wash,Beauty & Personal Care,AyurGlow,659.14,973.68,177,46,4.1
+PROD0032,ProGear Adjustable Dumbbells,Sports,ProGear,1790.91,2486.96,60,25,4.7
+PROD0033,VedaRoots Moisturizing Cream,Beauty & Personal Care,VedaRoots,987.57,1867.38,104,24,4.2
+PROD0034,IndoPrints Financial Freedom Handbook,Books,IndoPrints,596.7,809.17,66,26,3.8
+PROD0035,DailyPantry Basmati Rice 5kg,Grocery,DailyPantry,166.92,206.4,87,53,3.6
+PROD0036,UrbanChic Genuine Leather Wallet,Accessories,UrbanChic,296.62,515.09,140,40,3.6
+PROD0037,AgileFit Badminton Racket Set,Sports,AgileFit,2915.53,4540.73,38,23,4.0
+PROD0038,RasoiKing Cotton Bedsheet,Home & Kitchen,RasoiKing,2516.07,3736.08,82,34,3.6
+PROD0039,GyanKosh Vedic Mathematics Guide,Books,GyanKosh,686.45,988.1,119,28,4.7
+PROD0040,NaturalEssence Sunscreen Gel SPF 50,Beauty & Personal Care,NaturalEssence,158.88,300.06,85,50,4.9
+PROD0041,GramShree Basmati Rice 5kg,Grocery,GramShree,166.76,194.08,176,47,4.5
+PROD0042,VogueBharat Printed Saree,Fashion,VogueBharat,1223.63,2220.23,80,30,4.5
+PROD0043,ZephyrGadgets Smartwatch,Electronics,ZephyrGadgets,2539.74,3003.95,69,16,4.3
+PROD0044,DesiHarvest Whole Wheat Flour 5kg,Grocery,DesiHarvest,711.79,817.65,59,40,4.1
+PROD0045,TrendNest Polo T-Shirt,Fashion,TrendNest,520.83,734.97,50,45,3.9
+PROD0046,OrnoCraft Classic Analog Watch,Accessories,OrnoCraft,344.61,472.23,56,15,4.4
+PROD0047,AksharGranth Mindful Living,Books,AksharGranth,325.67,401.62,53,21,4.0
+PROD0048,AgileFit Running Shoes,Sports,AgileFit,4296.87,6727.07,87,12,3.6
+PROD0049,AgileFit Hydration Bottle,Sports,AgileFit,485.88,630.78,34,29,3.9
+PROD0050,SwadOrganics Organic Green Tea,Grocery,SwadOrganics,536.56,656.4,170,50,3.9

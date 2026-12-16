@@ -1,0 +1,101 @@
+customer_id,age_group,gender,city,state,customer_segment,loyalty_status,preferred_payment_method,registration_date
+CUST00001,35-44,Female,Guwahati,Assam,Loyal,Silver,Cash on Delivery,2024-04-24
+CUST00002,25-34,Female,Dehradun,Uttarakhand,Budget / Price Sensitive,Silver,Cash on Delivery,2023-09-18
+CUST00003,35-44,Male,Indore,Madhya Pradesh,Regular,Silver,Net Banking,2024-06-20
+CUST00004,25-34,Female,Hyderabad,Telangana,Regular,Bronze,UPI,2024-02-19
+CUST00005,18-24,Female,Mumbai,Maharashtra,Occasional,Gold,UPI,2023-12-21
+CUST00006,55+,Female,Chennai,Tamil Nadu,Regular,Silver,Card,2024-05-07
+CUST00007,35-44,Male,Bengaluru,Karnataka,Regular,Bronze,UPI,2023-10-08
+CUST00008,35-44,Male,Bhopal,Madhya Pradesh,Regular,Silver,Cash on Delivery,2024-01-28
+CUST00009,18-24,Male,Bengaluru,Karnataka,Budget / Price Sensitive,Bronze,UPI,2023-06-05
+CUST00010,25-34,Female,Indore,Madhya Pradesh,Budget / Price Sensitive,Gold,UPI,2024-06-08
+CUST00011,25-34,Male,Vadodara,Gujarat,Regular,Silver,UPI,2023-12-06
+CUST00012,45-54,Male,Nagpur,Maharashtra,Regular,Silver,Cash on Delivery,2024-03-02
+CUST00013,25-34,Male,Chennai,Tamil Nadu,Budget / Price Sensitive,Bronze,UPI,2023-09-09
+CUST00014,35-44,Female,Guwahati,Assam,Regular,Silver,UPI,2024-04-17
+CUST00015,25-34,Male,Visakhapatnam,Andhra Pradesh,Regular,Bronze,UPI,2023-02-10
+CUST00016,18-24,Female,Visakhapatnam,Andhra Pradesh,Budget / Price Sensitive,Bronze,UPI,2023-03-04
+CUST00017,25-34,Female,Bengaluru,Karnataka,Regular,Bronze,UPI,2023-10-04
+CUST00018,18-24,Female,Bengaluru,Karnataka,Loyal,Gold,Card,2024-02-04
+CUST00019,35-44,Male,Madurai,Tamil Nadu,Budget / Price Sensitive,Bronze,UPI,2024-03-17
+CUST00020,25-34,Female,Jaipur,Rajasthan,High Value,Platinum,Cash on Delivery,2023-08-28
+CUST00021,35-44,Female,Pune,Maharashtra,Occasional,Bronze,Card,2023-12-21
+CUST00022,25-34,Female,Indore,Madhya Pradesh,Regular,Bronze,UPI,2023-10-29
+CUST00023,55+,Male,Bhopal,Madhya Pradesh,Budget / Price Sensitive,Bronze,UPI,2024-06-08
+CUST00024,45-54,Male,Ranchi,Jharkhand,Regular,Bronze,Cash on Delivery,2023-12-23
+CUST00025,35-44,Male,Pune,Maharashtra,Occasional,Bronze,UPI,2023-08-16
+CUST00026,18-24,Male,Madurai,Tamil Nadu,Loyal,Gold,UPI,2024-06-12
+CUST00027,25-34,Male,Mumbai,Maharashtra,Occasional,Bronze,Net Banking,2023-02-28
+CUST00028,18-24,Male,Coimbatore,Tamil Nadu,Regular,Silver,Wallet,2024-06-20
+CUST00029,18-24,Male,Patna,Bihar,Regular,Bronze,Cash on Delivery,2023-03-25
+CUST00030,25-34,Female,Bengaluru,Karnataka,Budget / Price Sensitive,Bronze,UPI,2023-06-07
+CUST00031,35-44,Male,Bengaluru,Karnataka,Loyal,Gold,Card,2024-03-23
+CUST00032,55+,Female,Lucknow,Uttar Pradesh,Budget / Price Sensitive,Bronze,Card,2024-02-04
+CUST00033,25-34,Female,Mangaluru,Karnataka,Loyal,Gold,UPI,2024-06-12
+CUST00034,25-34,Male,Nagpur,Maharashtra,Occasional,Bronze,Card,2024-02-13
+CUST00035,25-34,Female,Raipur,Chhattisgarh,Budget / Price Sensitive,Bronze,UPI,2023-12-14
+CUST00036,18-24,Male,Guwahati,Assam,Regular,Bronze,UPI,2023-07-08
+CUST00037,18-24,Female,Chandigarh,Punjab,Budget / Price Sensitive,Bronze,UPI,2023-01-03
+CUST00038,25-34,Male,Guwahati,Assam,Loyal,Silver,UPI,2023-03-09
+CUST00039,18-24,Female,Mumbai,Maharashtra,Budget / Price Sensitive,Bronze,UPI,2023-06-12
+CUST00040,25-34,Male,Bengaluru,Karnataka,High Value,Gold,Card,2023-01-23
+CUST00041,25-34,Male,Bhubaneswar,Odisha,Budget / Price Sensitive,Silver,Wallet,2023-10-04
+CUST00042,35-44,Male,Guwahati,Assam,High Value,Silver,Card,2024-02-28
+CUST00043,35-44,Female,Chennai,Tamil Nadu,Occasional,Bronze,Card,2024-06-08
+CUST00044,25-34,Female,Kochi,Kerala,Regular,Bronze,Wallet,2023-09-24
+CUST00045,35-44,Male,Nagpur,Maharashtra,Loyal,Silver,UPI,2024-04-21
+CUST00046,35-44,Male,Jodhpur,Rajasthan,Loyal,Gold,UPI,2024-06-21
+CUST00047,25-34,Male,Nagpur,Maharashtra,High Value,Platinum,UPI,2024-04-13
+CUST00048,25-34,Female,Lucknow,Uttar Pradesh,Budget / Price Sensitive,Bronze,UPI,2023-09-11
+CUST00049,25-34,Male,Ahmedabad,Gujarat,Regular,Bronze,Card,2023-06-27
+CUST00050,18-24,Male,Lucknow,Uttar Pradesh,Budget / Price Sensitive,Bronze,UPI,2024-06-16
+CUST00051,18-24,Female,Bhopal,Madhya Pradesh,Regular,Bronze,UPI,2023-05-12
+CUST00052,18-24,Female,Jodhpur,Rajasthan,Budget / Price Sensitive,Silver,UPI,2023-08-13
+CUST00053,35-44,Male,Chandigarh,Punjab,Regular,Silver,UPI,2023-02-10
+CUST00054,25-34,Female,Kolkata,West Bengal,Regular,Bronze,Cash on Delivery,2024-03-08
+CUST00055,35-44,Male,Chennai,Tamil Nadu,Regular,Bronze,UPI,2023-12-21
+CUST00056,35-44,Female,Surat,Gujarat,Regular,Bronze,UPI,2023-02-16
+CUST00057,25-34,Male,Bhubaneswar,Odisha,Loyal,Platinum,UPI,2023-05-01
+CUST00058,25-34,Female,Bengaluru,Karnataka,Loyal,Silver,UPI,2023-10-30
+CUST00059,18-24,Female,Delhi,Delhi,Regular,Silver,UPI,2023-10-22
+CUST00060,18-24,Female,Nagpur,Maharashtra,Regular,Bronze,UPI,2024-03-13
+CUST00061,25-34,Male,Hyderabad,Telangana,High Value,Gold,UPI,2023-05-26
+CUST00062,25-34,Female,Bhubaneswar,Odisha,Budget / Price Sensitive,Bronze,UPI,2024-05-18
+CUST00063,25-34,Male,Pune,Maharashtra,Budget / Price Sensitive,Silver,Card,2023-08-31
+CUST00064,35-44,Male,Hyderabad,Telangana,Budget / Price Sensitive,Bronze,Card,2024-03-24
+CUST00065,25-34,Female,Madurai,Tamil Nadu,Loyal,Silver,Cash on Delivery,2023-05-10
+CUST00066,25-34,Male,Hyderabad,Telangana,Regular,Silver,Card,2023-01-21
+CUST00067,25-34,Female,Pune,Maharashtra,Loyal,Silver,Card,2023-01-31
+CUST00068,25-34,Female,Hyderabad,Telangana,Loyal,Gold,UPI,2023-07-23
+CUST00069,18-24,Male,Bengaluru,Karnataka,Budget / Price Sensitive,Bronze,UPI,2024-06-03
+CUST00070,25-34,Female,Mumbai,Maharashtra,Occasional,Bronze,UPI,2023-01-27
+CUST00071,18-24,Male,Delhi,Delhi,Loyal,Silver,UPI,2023-07-21
+CUST00072,25-34,Male,Hyderabad,Telangana,Budget / Price Sensitive,Bronze,Card,2023-03-01
+CUST00073,35-44,Male,Delhi,Delhi,Regular,Bronze,UPI,2024-05-22
+CUST00074,18-24,Female,Nagpur,Maharashtra,Budget / Price Sensitive,Bronze,Cash on Delivery,2024-01-04
+CUST00075,18-24,Male,Vadodara,Gujarat,Budget / Price Sensitive,Bronze,Cash on Delivery,2024-02-20
+CUST00076,25-34,Male,Jaipur,Rajasthan,Budget / Price Sensitive,Bronze,UPI,2024-01-24
+CUST00077,25-34,Male,Pune,Maharashtra,High Value,Gold,Cash on Delivery,2023-12-25
+CUST00078,25-34,Other / Prefer not to say,Indore,Madhya Pradesh,Regular,Bronze,Card,2024-02-26
+CUST00079,25-34,Female,Varanasi,Uttar Pradesh,Regular,Bronze,Cash on Delivery,2023-01-05
+CUST00080,35-44,Female,Mysuru,Karnataka,Loyal,Silver,UPI,2024-04-16
+CUST00081,25-34,Female,Mumbai,Maharashtra,Regular,Bronze,UPI,2024-02-08
+CUST00082,25-34,Female,Hyderabad,Telangana,High Value,Silver,UPI,2024-02-07
+CUST00083,35-44,Male,Chennai,Tamil Nadu,Loyal,Silver,UPI,2023-08-03
+CUST00084,18-24,Male,Kolkata,West Bengal,Regular,Bronze,UPI,2024-03-12
+CUST00085,18-24,Female,Coimbatore,Tamil Nadu,Regular,Bronze,Net Banking,2023-07-28
+CUST00086,18-24,Female,Lucknow,Uttar Pradesh,High Value,Gold,Card,2023-01-27
+CUST00087,35-44,Male,Delhi,Delhi,Loyal,Silver,UPI,2024-05-09
+CUST00088,25-34,Male,Ahmedabad,Gujarat,High Value,Silver,UPI,2023-05-08
+CUST00089,18-24,Female,Kochi,Kerala,Budget / Price Sensitive,Bronze,UPI,2023-02-25
+CUST00090,25-34,Male,Bengaluru,Karnataka,Occasional,Bronze,UPI,2023-12-05
+CUST00091,18-24,Female,Bhubaneswar,Odisha,Regular,Silver,Net Banking,2023-05-08
+CUST00092,25-34,Male,Delhi,Delhi,Budget / Price Sensitive,Bronze,UPI,2024-04-12
+CUST00093,25-34,Male,Madurai,Tamil Nadu,Regular,Silver,UPI,2023-08-30
+CUST00094,25-34,Female,Bengaluru,Karnataka,Loyal,Silver,UPI,2023-01-03
+CUST00095,25-34,Male,Bhubaneswar,Odisha,Budget / Price Sensitive,Bronze,UPI,2024-06-02
+CUST00096,25-34,Male,Nashik,Maharashtra,Regular,Bronze,UPI,2023-10-08
+CUST00097,25-34,Female,Dehradun,Uttarakhand,Occasional,Bronze,Cash on Delivery,2023-05-24
+CUST00098,18-24,Female,Guwahati,Assam,Budget / Price Sensitive,Bronze,Card,2024-01-05
+CUST00099,18-24,Male,Guwahati,Assam,Regular,Bronze,Wallet,2023-10-17
+CUST00100,55+,Male,Patna,Bihar,Regular,Bronze,Card,2023-01-17

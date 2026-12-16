@@ -1,0 +1,194 @@
+{
+  "audit_title": "InsightDI Synthetic Dataset Representation & Bias Audit",
+  "dataset_scope": "Indian E-Commerce SME Simulation (Synthetic)",
+  "disclaimer": "This dataset is synthetically generated using parameterized assumptions. It is NOT claimed to be 'bias-free', nor does it pretend to be an exact census-grade replica of the entire Indian population or macroeconomic retail sector. Distributions reflect an urban and semi-urban e-commerce customer base.",
+  "demographic_representation": {
+    "state": {
+      "unique_categories": 19,
+      "percentages": {
+        "Maharashtra": 13.4,
+        "Gujarat": 11.32,
+        "Tamil Nadu": 9.5,
+        "Karnataka": 7.52,
+        "Madhya Pradesh": 6.94,
+        "Uttar Pradesh": 6.56,
+        "Rajasthan": 6.1,
+        "Telangana": 5.16,
+        "West Bengal": 4.7,
+        "Delhi": 4.46,
+        "Andhra Pradesh": 3.6,
+        "Bihar": 3.6,
+        "Assam": 3.6,
+        "Kerala": 3.34,
+        "Punjab": 3.14,
+        "Odisha": 3.0,
+        "Chhattisgarh": 1.5,
+        "Jharkhand": 1.4,
+        "Uttarakhand": 1.16
+      },
+      "diversity_index": 0.939
+    },
+    "city": {
+      "unique_categories": 33,
+      "percentages": {
+        "Hyderabad": 5.16,
+        "Chennai": 5.04,
+        "Pune": 4.7,
+        "Bengaluru": 4.7,
+        "Kolkata": 4.7,
+        "Ahmedabad": 4.62,
+        "Delhi": 4.46,
+        "Mumbai": 4.24,
+        "Lucknow": 3.68,
+        "Bhopal": 3.66,
+        "Visakhapatnam": 3.6,
+        "Patna": 3.6,
+        "Guwahati": 3.6,
+        "Surat": 3.38,
+        "Kochi": 3.34,
+        "Vadodara": 3.32,
+        "Indore": 3.28,
+        "Jaipur": 3.14,
+        "Chandigarh": 3.14,
+        "Nagpur": 3.14,
+        "Coimbatore": 3.12,
+        "Bhubaneswar": 3.0,
+        "Agra": 1.54,
+        "Raipur": 1.5,
+        "Udaipur": 1.5,
+        "Mysuru": 1.5,
+        "Jodhpur": 1.46,
+        "Ranchi": 1.4,
+        "Madurai": 1.34,
+        "Varanasi": 1.34,
+        "Mangaluru": 1.32,
+        "Nashik": 1.32,
+        "Dehradun": 1.16
+      },
+      "diversity_index": 0.9724
+    },
+    "age_group": {
+      "unique_categories": 5,
+      "percentages": {
+        "25-34": 41.72,
+        "18-24": 28.84,
+        "35-44": 17.9,
+        "45-54": 7.68,
+        "55+": 3.86
+      },
+      "diversity_index": 0.8413
+    },
+    "gender": {
+      "unique_categories": 3,
+      "percentages": {
+        "Male": 51.44,
+        "Female": 46.64,
+        "Other / Prefer not to say": 1.92
+      },
+      "diversity_index": 0.7041
+    },
+    "customer_segment": {
+      "unique_categories": 5,
+      "percentages": {
+        "Budget / Price Sensitive": 35.32,
+        "Regular": 28.72,
+        "Loyal": 15.24,
+        "Occasional": 12.14,
+        "High Value": 8.58
+      },
+      "diversity_index": 0.9191
+    },
+    "loyalty_status": {
+      "unique_categories": 4,
+      "percentages": {
+        "Bronze": 63.02,
+        "Silver": 23.28,
+        "Gold": 11.02,
+        "Platinum": 2.68
+      },
+      "diversity_index": 0.7
+    },
+    "product_category": {
+      "unique_categories": 8,
+      "percentages": {
+        "Fashion": 16.2,
+        "Sports": 14.2,
+        "Accessories": 14.0,
+        "Grocery": 12.8,
+        "Electronics": 11.8,
+        "Books": 11.2,
+        "Beauty & Personal Care": 10.2,
+        "Home & Kitchen": 9.6
+      },
+      "diversity_index": 0.9933
+    },
+    "sales_channel": {
+      "unique_categories": 3,
+      "percentages": {
+        "Direct Website": 49.9,
+        "Mobile App": 37.91,
+        "Social Commerce": 12.2
+      },
+      "diversity_index": 0.8841
+    },
+    "payment_method": {
+      "unique_categories": 5,
+      "percentages": {
+        "UPI": 46.89,
+        "Card": 20.16,
+        "Cash on Delivery": 17.32,
+        "Net Banking": 8.13,
+        "Wallet": 7.5
+      },
+      "diversity_index": 0.8575
+    }
+  },
+  "outcome_disparities": {
+    "avg_spend_by_customer_segment": {
+      "Budget / Price Sensitive": 2660.43,
+      "High Value": 4084.16,
+      "Loyal": 4012.02,
+      "Occasional": 2600.18,
+      "Regular": 2818.57
+    },
+    "avg_spend_by_gender": {
+      "Female": 3247.9,
+      "Male": 3298.3,
+      "Other / Prefer not to say": 3067.97
+    },
+    "avg_spend_by_age_group": {
+      "18-24": 3257.93,
+      "25-34": 3294.55,
+      "35-44": 3207.19,
+      "45-54": 3313.57,
+      "55+": 3312.76
+    },
+    "return_rate_by_channel": {
+      "Direct Website": 0.0685,
+      "Mobile App": 0.0699,
+      "Social Commerce": 0.0702
+    },
+    "revenue_by_product_category": {
+      "Accessories": 24584022.72,
+      "Beauty & Personal Care": 17319215.3,
+      "Books": 6027463.4,
+      "Electronics": 84595827.77,
+      "Fashion": 58943450.01,
+      "Grocery": 12748952.78,
+      "Home & Kitchen": 27917579.51,
+      "Sports": 36042881.56
+    }
+  },
+  "generator_assumptions_and_warnings": [
+    {
+      "dimension": "Age Demographics",
+      "warning": "Digital skew: Ages 18-34 represent 70.56% of simulated customers.",
+      "impact": "Reflects digital-native e-commerce shoppers rather than national age distribution."
+    },
+    {
+      "dimension": "Customer Purchasing Power",
+      "warning": "High Value customers outspend Budget customers by 1.54x per order.",
+      "impact": "Intentionally designed to enable downstream segmentation and CLV modeling."
+    }
+  ]
+}

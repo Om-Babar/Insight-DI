@@ -1,0 +1,22 @@
+{
+  "dataset_name": "InsightDI_Synthetic_Ecommerce_SME_Dataset",
+  "version": "v1.0.0",
+  "generation_date_utc": "2026-09-12T19:15:20.306817+00:00",
+  "random_seed": 42,
+  "date_range": {
+    "start_date": "2024-01-01",
+    "end_date": "2024-12-31"
+  },
+  "table_row_counts": {
+    "customers": 5000,
+    "products": 500,
+    "orders": 100000,
+    "order_items": 159770,
+    "inventory": 183000,
+    "promotions": 9,
+    "marketing": 1830,
+    "competitors": 124500
+  },
+  "generation_method": "Rule-Based + Multi-Factor Stochastic Demand Simulation",
+  "assumptions_reference": "docs/assumptions.md"
+}

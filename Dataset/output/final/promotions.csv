@@ -1,0 +1,10 @@
+promotion_id,promotion_name,start_date,end_date,discount_pct,promotion_type,festival
+PROM001,Republic Day Sale,2024-01-20,2024-01-26,18.4,National Event,republic_day
+PROM002,Holi Festival Sale,2024-03-20,2024-03-25,15.7,Cultural Festival,holi
+PROM003,Independence Day Big Freedom Sale,2024-08-09,2024-08-15,27.4,National Event,independence_day
+PROM004,Raksha Bandhan Special,2024-08-14,2024-08-19,21.4,Cultural Festival,raksha_bandhan
+PROM005,Navratri & Dussehra Mahotsav Sale,2024-10-03,2024-10-12,19.6,Major Festival,navratri_dussehra
+PROM006,Diwali Grand Festival Sale,2024-10-25,2024-11-03,31.7,Major Festival Peak,diwali
+PROM007,Year-End Clearance & New Year Bash,2024-12-24,2024-12-31,27.0,Seasonal Clearance,year_end
+PROM008,Summer Special Flash Sale,2024-05-18,2024-05-22,14.2,Flash Sale,summer_sale
+PROM009,Monsoon Mega Savings,2024-07-12,2024-07-16,16.2,Flash Sale,monsoon_sale

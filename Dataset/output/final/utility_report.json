@@ -1,0 +1,53 @@
+{
+  "benchmark_suite": "InsightDI Analytical Utility Benchmarks",
+  "benchmarks": {
+    "demand_forecasting": {
+      "status": "COMPLETED",
+      "task": "Daily Revenue Forecasting Benchmarks",
+      "horizon_days": 74,
+      "mean_test_daily_revenue": 1245479.15,
+      "models": {
+        "Random_Forest": {
+          "r2_score": 0.5076,
+          "mae": 232698.77,
+          "rmse": 392562.84,
+          "feature_importances": {
+            "day_of_week": 0.1044,
+            "month": 0.3118,
+            "is_weekend": 0.0368,
+            "is_festival": 0.3761,
+            "spend": 0.171
+          }
+        },
+        "XGBoost": {
+          "r2_score": 0.5323,
+          "mae": 233290.82,
+          "rmse": 382590.19
+        },
+        "ARIMA_1_1_1": {
+          "fitted": true,
+          "r2_score": -0.0837,
+          "mae": 351375.24,
+          "rmse": 582352.43
+        }
+      },
+      "learnable_signal": true,
+      "lstm_limitations_note": "With a single calendar year of daily observations (366 steps), deep recurrent models like LSTM require substantial sequence length and multiple annual cycles to reliably learn long-term seasonal periodicity without severe overfitting. For 1-year SME datasets, tree-based ensembles (Random Forest, XGBoost) and ARIMA provide superior stability."
+    },
+    "customer_segmentation": {
+      "status": "COMPLETED",
+      "task": "Customer Behavioral Segmentation (K-Means)",
+      "k_clusters": 4,
+      "evaluated_customers": 5000,
+      "metrics": {
+        "silhouette_score": 0.3618,
+        "inertia": 5840.81
+      },
+      "cluster_separation_viable": true
+    }
+  },
+  "utility_summary": {
+    "forecasting_signal_detected": true,
+    "segmentation_viable": true
+  }
+}

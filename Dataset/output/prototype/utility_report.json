@@ -1,0 +1,40 @@
+{
+  "benchmark_suite": "InsightDI Analytical Utility Benchmarks",
+  "benchmarks": {
+    "demand_forecasting": {
+      "status": "COMPLETED",
+      "task": "Daily Revenue Forecasting (Random Forest)",
+      "train_samples": 266,
+      "test_samples": 67,
+      "metrics": {
+        "r2_score": 0.0552,
+        "mae": 5745.5,
+        "rmse": 7687.35,
+        "mean_test_revenue": 9383.61
+      },
+      "feature_importances": {
+        "day_of_week": 0.1201,
+        "month": 0.1484,
+        "is_weekend": 0.0157,
+        "is_festival": 0.0513,
+        "spend": 0.6645
+      },
+      "learnable_signal": true
+    },
+    "customer_segmentation": {
+      "status": "COMPLETED",
+      "task": "Customer Behavioral Segmentation (K-Means)",
+      "k_clusters": 4,
+      "evaluated_customers": 100,
+      "metrics": {
+        "silhouette_score": 0.3094,
+        "inertia": 119.55
+      },
+      "cluster_separation_viable": true
+    }
+  },
+  "utility_summary": {
+    "forecasting_signal_detected": true,
+    "segmentation_viable": true
+  }
+}
