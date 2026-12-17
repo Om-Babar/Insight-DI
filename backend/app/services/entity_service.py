@@ -52,6 +52,11 @@ class EntityService:
         return_rate = round((returned_orders / total_orders) * 100, 2) if total_orders > 0 else 0.0
 
         return OverviewSummaryOut(
+            revenue_trend=[
+                {"date": day.isoformat(), "actual": float(amount or 0)}
+                for day, amount in db.query(Order.order_date, func.sum(Order.total_amount))
+                .filter(Order.order_date.isnot(None)).group_by(Order.order_date).order_by(Order.order_date)
+            ],
             total_revenue=round(total_revenue, 2),
             total_orders=total_orders,
             total_customers=total_customers,

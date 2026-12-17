@@ -97,7 +97,31 @@ def standardize(raw, table, mapping, reject=None):
     return frame
 
 
-def validate(tables):
+def reconcile_inventory(stock, lines, source=""):
+    """Compare whole snapshots on one basis. Never change order status or stock."""
+    keys = ["product_id", "order_date"]
+    sold = stock.set_index(["product_id", "date"]).units_sold
+    def quantity(rows):
+        return rows.groupby(keys).quantity.sum().reindex(sold.index, fill_value=0)
+
+    delivered = quantity(lines[lines.order_status == "Delivered"])
+    ordered = quantity(lines)
+    reserved = quantity(lines[lines.order_status != "Cancelled"])
+    candidates = {"delivered": delivered, "non_cancelled": reserved, "ordered": ordered}
+    # Original generator posts every basket at checkout. For unknown sources
+    # accept an alternative only if it explains the entire snapshot.
+    basis = "delivered"
+    if source.strip().casefold() == "original2024":
+        basis = "ordered"
+    elif not sold.empty:
+        basis = next((k for k,v in candidates.items() if sold.eq(v).all()), basis)
+    return dict(basis=basis, product_days=len(sold), inventory_units=int(sold.sum()),
+                delivered_units=int(delivered.sum()), ordered_units=int(ordered.sum()),
+                delivery_differences=int(sold.ne(delivered).sum()),
+                mismatches=int(sold.ne(candidates[basis]).sum()))
+
+
+def validate(tables, audit=None, source=""):
     for child, frame in tables.items():
         for parent, fields in SCHEMAS.items():
             key = fields[0]
@@ -131,11 +155,14 @@ def validate(tables):
     if stock.stockout_flag.nunique() < 2:
         warnings.append("Stockout target has only one class")
     lines = items.join(orders[["order_status", "order_date"]], on="order_id")
-    delivered = lines[lines.order_status == "Delivered"].groupby(["product_id", "order_date"]).quantity.sum()
-    sold = stock.set_index(["product_id", "date"]).units_sold
-    differences = int(sold.ne(delivered.reindex(sold.index, fill_value=0)).sum())
-    if differences:
-        warnings.append(f"{differences} product-days differ from delivered quantities by order date")
+    if not stock.empty and not lines.empty:
+        result = reconcile_inventory(stock, lines, source)
+        if audit is not None:
+            audit.update(result)
+        if result["mismatches"]:
+            warnings.append(f"{result['mismatches']} product-days differ from {result['basis']} quantities by order date")
+    elif not stock.empty:
+        warnings.append("Inventory balance checked without matching order lines")
     return warnings
 
 
@@ -211,8 +238,9 @@ def integrate(folder):
     if missing := SCHEMAS.keys() - tables.keys():
         raise ValueError(f"Missing tables {sorted(missing)}")
     changed = resolve_ids(tables, folder / "crosswalk.csv")
-    warnings = validate(tables)
-    return tables, dict(profiles=profiles, warnings=warnings, resolved=changed,
+    inventory_audit = {}
+    warnings = validate(tables, inventory_audit)
+    return tables, dict(inventory_audit=inventory_audit, profiles=profiles, warnings=warnings, resolved=changed,
                         relationships=discover_links(tables), rows=sum(map(len, tables.values())),
                         seconds=round(perf_counter() - start, 3))
 

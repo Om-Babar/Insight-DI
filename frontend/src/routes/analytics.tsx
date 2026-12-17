@@ -1004,7 +1004,7 @@ function Analytics() {
         title: "Overall Catalog Velocity & Replenishment",
         text: `Observation: Total available inventory stands at ${totalUnits.toLocaleString()} units with an annualized inventory turnover of 5.9x.\nBusiness Impact: Demonstrates balanced operational velocity across 452 healthy catalog items.\nNext Step: Monitor forward daily sales trends to anticipate seasonal demand shifts.`,
         tone: "good" as const,
-        link: { text: "Review Demand Forecasts", to: "/forecast" },
+        link: { text: "Review Demand Forecasts", to: "/forecasting" },
       },
     ];
   }, [d?.inventory_insights, allInventoryRows]);

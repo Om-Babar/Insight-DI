@@ -1,71 +1,15 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Line,
-  ComposedChart,
-  ResponsiveContainer,
-  Scatter,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
-  AlertTriangle,
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUpRight,
-  Calendar,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Filter,
-  HelpCircle,
-  Info,
-  Layers,
-  Package,
-  RefreshCw,
-  Search,
-  ShieldAlert,
-  Sparkles,
-  TrendingDown,
-  TrendingUp,
-  Zap,
-} from "lucide-react";
-
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, BarChart, Bar, Cell } from "recharts";
+import { Filter, RefreshCw } from "lucide-react";
 import { api } from "@/lib/api";
-import { fmt, shortDate } from "@/lib/format";
-import type {
-  RcaData,
-  RcaFactorCard,
-  RcaWaterfallStep,
-  RcaBreakdownItem,
-  RcaDailyAnomaly,
-  RcaTimelineEvent,
-  RcaNextStep,
-} from "@/lib/types";
-import { ChartTooltip, PageHeader, Panel, Pill, QueryState, axisProps } from "@/components/app/primitives";
+import { shortDate } from "@/lib/format";
+import type { RcaData } from "@/lib/types";
+import { PageHeader, Panel, QueryState } from "@/components/app/primitives";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import {
-  Tooltip as UITooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 export const Route = createFileRoute("/root-cause")({
   head: () => ({
@@ -80,7 +24,7 @@ export const Route = createFileRoute("/root-cause")({
 });
 
 function RootCausePage() {
-  const navigate = useNavigate();
+  const options = useQuery({queryKey:["rca-options"],queryFn:api.rcaOptions});
 
   // URL search params initialization
   const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
@@ -99,10 +43,6 @@ function RootCausePage() {
   const [filterChannel, setFilterChannel] = useState<string>("all");
   const [filterSegment, setFilterSegment] = useState<string>("all");
 
-  // Breakdown tab selection
-  const [breakdownTab, setBreakdownTab] = useState<"products" | "categories" | "channels" | "segments">("products");
-  const [selectedAnomalyDay, setSelectedAnomalyDay] = useState<RcaDailyAnomaly | null>(null);
-
   // Fetch RCA Data with real-time controls
   const queryParams = useMemo(() => ({
     metric,
@@ -117,7 +57,7 @@ function RootCausePage() {
 
   const q = useQuery({
     queryKey: ["rca", queryParams],
-    queryFn: () => api.rca(queryParams),
+    queryFn: () => api.rca(queryParams), retry:false, enabled:period!=="custom" || !!(startDate && endDate),
   });
 
   const resetFilters = () => {
@@ -148,7 +88,7 @@ function RootCausePage() {
               variant="outline"
               size="sm"
               onClick={() => q.refetch()}
-              disabled={q.isFetching}
+              disabled={q.isFetching || (period==="custom" && !(startDate && endDate))}
               className="text-xs"
             >
               <RefreshCw className={`mr-1.5 size-3.5 ${q.isFetching ? "animate-spin" : ""}`} />
@@ -184,11 +124,7 @@ function RootCausePage() {
                 <SelectValue placeholder="Metric" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="revenue">Net Revenue</SelectItem>
-                <SelectItem value="order_count">Order Volume</SelectItem>
-                <SelectItem value="aov">Avg Order Value (AOV)</SelectItem>
-                <SelectItem value="gross_profit">Gross Profit</SelectItem>
-                <SelectItem value="return_rate">Return Rate</SelectItem>
+                {Object.entries(labels).map(([k,v])=><SelectItem key={k} value={k}>{v}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -218,14 +154,7 @@ function RootCausePage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                <SelectItem value="Electronics">Electronics</SelectItem>
-                <SelectItem value="Fashion">Fashion</SelectItem>
-                <SelectItem value="Sports">Sports</SelectItem>
-                <SelectItem value="Home & Kitchen">Home & Kitchen</SelectItem>
-                <SelectItem value="Accessories">Accessories</SelectItem>
-                <SelectItem value="Beauty & Personal Care">Beauty & Personal</SelectItem>
-                <SelectItem value="Grocery">Grocery</SelectItem>
-                <SelectItem value="Books">Books</SelectItem>
+                {options.data?.categories.map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -239,10 +168,7 @@ function RootCausePage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Channels</SelectItem>
-                <SelectItem value="Direct">Direct Store</SelectItem>
-                <SelectItem value="Amazon">Amazon</SelectItem>
-                <SelectItem value="Flipkart">Flipkart</SelectItem>
-                <SelectItem value="Instagram">Instagram</SelectItem>
+                {options.data?.channels.map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -256,11 +182,7 @@ function RootCausePage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Segments</SelectItem>
-                <SelectItem value="High Value">High Value</SelectItem>
-                <SelectItem value="Frequent">Frequent Shoppers</SelectItem>
-                <SelectItem value="Occasional">Occasional Buyers</SelectItem>
-                <SelectItem value="Discount Seekers">Discount Seekers</SelectItem>
-                <SelectItem value="New Customers">New Customers</SelectItem>
+                {options.data?.segments.map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -300,638 +222,219 @@ function RootCausePage() {
         )}
       </section>
 
-      {/* Main Content Query Loader */}
-      <QueryState q={q}>{(d: RcaData) => {
-        if (!d) return null;
-
-        const summary = d.summary;
-        const controls = d.controls;
-        const factorCards = d.factor_cards || [];
-        const financialImpact = d.financial_impact;
-        const businessImpact = d.business_impact;
-        const unusualActivity = d.unusual_activity || [];
-        const timelineEvents = d.event_timeline || [];
-        const nextSteps = d.next_steps || [];
-        const advanced = d.advanced_analysis;
-
-        const prevVal = summary?.previous_value ?? 0;
-        const currVal = summary?.current_value ?? 0;
-        const isBothZero = prevVal === 0 && currVal === 0;
-        const pctChange = isBothZero ? 0 : (summary?.percent_change ?? d.problem?.change_pct ?? 0);
-        const isUp = pctChange > 0;
-        const isZero = pctChange === 0;
-        const isReturnRate = summary?.metric_key === "return_rate";
-        const isNegativeGood = isZero ? null : (isReturnRate ? !isUp : isUp);
-
-        const formatMetricVal = (val: number) => {
-          const unit = summary?.unit;
-          if (unit === "currency") return fmt(val, "currency");
-          if (unit === "percent") return `${val.toFixed(2)}%`;
-          if (unit === "number") return `${Math.round(val).toLocaleString()} orders`;
-          if (metric === "revenue" || metric === "profit" || metric === "aov") return fmt(val, "currency");
-          if (metric === "return_rate") return `${val.toFixed(2)}%`;
-          return `${Math.round(val).toLocaleString()} orders`;
-        };
-
-        return (
-          <div className="space-y-6">
-
-            {/* ── SECTION B: INVESTIGATION SUMMARY ────────────────────────── */}
-            <section className="surface p-5 border border-border rounded-xl">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-md border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-semibold text-foreground">
-                      {summary?.metric_label || "Business Metric"}
-                    </span>
-                    {summary?.investigation_scope && (
-                      <span className="inline-flex items-center rounded-md border border-analytics/40 bg-analytics/10 px-2.5 py-0.5 text-xs font-semibold text-foreground">
-                        Scope: {summary.investigation_scope}
-                      </span>
-                    )}
-                    <Pill tone={isZero ? "neutral" : (isNegativeGood ? "good" : "critical")}>
-                      {isZero ? "0.0% No Change" : `${pctChange >= 0 ? "+" : ""}${pctChange.toFixed(1)}% ${isUp ? "Increase" : "Decrease"}`}
-                    </Pill>
-                    <span className="text-xs text-muted-foreground">
-                      {summary?.period_current_label || d.problem?.period} vs {summary?.period_previous_label || "prior period"}
-                    </span>
-                  </div>
-
-                  <h2 className="mt-2.5 font-display text-xl font-bold text-foreground sm:text-2xl">
-                    {summary?.simple_explanation || d.problem?.title}
-                  </h2>
-                </div>
-
-                {/* Scorecard delta values */}
-                <div className="flex flex-wrap items-center gap-4 bg-muted/30 p-3.5 rounded-lg border border-border">
-                  <div>
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground block">Previous Baseline</span>
-                    <p className="font-display text-lg font-bold text-muted-foreground">
-                      {formatMetricVal(summary?.previous_value ?? 0)}
-                    </p>
-                  </div>
-
-                  <div className="text-muted-foreground">→</div>
-
-                  <div>
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground block">Current Period</span>
-                    <p className="font-display text-lg font-bold text-foreground">
-                      {formatMetricVal(summary?.current_value ?? 0)}
-                    </p>
-                  </div>
-
-                  <div className="border-l border-border pl-4">
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground block">Absolute Variance</span>
-                    <p className={`font-display text-lg font-bold ${isZero ? "text-muted-foreground" : (isNegativeGood ? "text-success" : "text-critical")}`}>
-                      {summary?.absolute_change !== undefined
-                        ? (summary.absolute_change >= 0 ? "+" : "") + formatMetricVal(summary.absolute_change)
-                        : `${pctChange.toFixed(1)}%`}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* ── SECTION C: WHAT MAY EXPLAIN THIS CHANGE? ─────────────────── */}
-            <Panel
-              title="What May Explain This Change?"
-              subtitle="Ranked contributing factors evaluated across marketing, pricing, inventory, operations, and calendar patterns."
-              actions={
-                <TooltipProvider>
-                  <UITooltip>
-                    <TooltipTrigger asChild>
-                      <button className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-                        <Info className="size-3.5" />
-                        <span>Evidence Classification</span>
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-xs text-xs">
-                      Factors are categorized by analytical certainty: Measured Contribution (deterministic accounting), Statistical Association (correlation/trend match), Model Explanation (ML SHAP attribution), or Possible Explanation (qualitative context). Correlation does not guarantee causation.
-                    </TooltipContent>
-                  </UITooltip>
-                </TooltipProvider>
-              }
-            >
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {factorCards.map((factor) => {
-                  return (
-                    <article
-                      key={factor.factor_id}
-                      className="rounded-xl border border-border bg-card p-4 transition-all hover:border-analytics/50 flex flex-col justify-between"
-                    >
-                      <div>
-                        {/* Header Badge Row */}
-                        <div className="flex items-center justify-between gap-2 mb-2">
-                          <span className="inline-flex items-center gap-1 rounded bg-muted/70 px-2 py-0.5 text-[11px] font-medium text-foreground capitalize">
-                            {factor.category}
-                          </span>
-                          <span className={`text-[11px] font-semibold ${factor.classification_color}`}>
-                            {factor.classification_label}
-                          </span>
-                        </div>
-
-                        {/* Title & Observed Change */}
-                        <h3 className="font-display text-sm font-bold text-foreground">
-                          {factor.title}
-                        </h3>
-                        <p className="mt-1 text-xs font-medium text-foreground">
-                          {factor.observed_change}
-                        </p>
-
-                        {/* Empirical Evidence */}
-                        <div className="mt-2.5 rounded-lg bg-muted/40 p-2.5 text-[11px] text-muted-foreground border border-border/50">
-                          <span className="font-semibold text-foreground block mb-0.5">Observed Proof:</span>
-                          {factor.evidence}
-                        </div>
-                      </div>
-
-                      {/* Footer explanation */}
-                      <div className="mt-3 pt-3 border-t border-border flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] text-muted-foreground">{factor.metric_impact_type || "Relative Factor Importance"}:</span>
-                          {factor.scope_note && (
-                            <span className="text-[10px] rounded bg-muted/80 px-1.5 py-0.5 text-muted-foreground font-medium">
-                              {factor.scope_note}
-                            </span>
-                          )}
-                        </div>
-                        <span className="font-display font-bold text-analytics">
-                          {factor.contribution_pct}%
-                        </span>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-
-              <p className="mt-4 text-[11px] text-muted-foreground italic flex items-center gap-1.5">
-                <HelpCircle className="size-3.5 shrink-0" />
-                Analytical note: Factors display empirical evidence and statistical relationships. Statistical associations or model SHAP rankings are not declared as confirmed causes without controlled verification.
-              </p>
-            </Panel>
-
-            {/* ── SECTION D: FINANCIAL IMPACT BREAKDOWN ─────────────────────── */}
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Panel
-                title={financialImpact?.title || "Financial Impact Breakdown"}
-                subtitle={financialImpact?.subtitle || "Accounting for the variance between baseline and current periods"}
-              >
-                {financialImpact?.is_additive_waterfall ? (
-                  <div>
-                    <ResponsiveContainer width="100%" height={290}>
-                      <BarChart data={financialImpact.steps}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-                        <XAxis dataKey="name" {...axisProps} interval={0} fontSize={10} />
-                        <YAxis {...axisProps} width={70} tickFormatter={(v) => fmt(v, "currency")} />
-                        <Tooltip content={<ChartTooltip unit="currency" />} />
-                        <Bar dataKey="value" name="Value" radius={4}>
-                          {financialImpact.steps.map((w) => {
-                            let fill = "var(--color-chart-1)";
-                            if (w.is_subtotal) fill = "#3b82f6";
-                            else if (w.is_residual) fill = "#8b5cf6";
-                            else if (w.value < 0) fill = "var(--color-critical)";
-                            else fill = "var(--color-success)";
-                            return <Cell key={w.name} fill={fill} />;
-                          })}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-
-                    {/* Reconciliation verified note */}
-                    <div className="mt-3 rounded-lg border border-border bg-muted/30 p-2.5 text-xs text-muted-foreground flex items-center justify-between">
-                      <span className="flex items-center gap-1.5">
-                        <CheckCircle2 className="size-4 text-success shrink-0" />
-                        <span>{financialImpact.reconciliation_note}</span>
-                      </span>
-                      <span className="font-semibold text-foreground font-mono">
-                        Residual: {financialImpact.unexplained_residual >= 0 ? "+" : "-"}₹{Math.abs(financialImpact.unexplained_residual).toLocaleString()}{" "}
-                        <span className="text-[11px] font-normal text-muted-foreground">
-                          ({financialImpact.total_change !== 0 ? Math.round((Math.abs(financialImpact.unexplained_residual) / Math.abs(financialImpact.total_change)) * 100) : 0}% of variance)
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-3">
-                      Ratio-based metrics ({summary?.metric_label}) are compared across relative factor weights rather than additive currency bridges.
-                    </p>
-                    <ResponsiveContainer width="100%" height={260}>
-                      <BarChart layout="vertical" data={financialImpact?.steps || []}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" horizontal={false} />
-                        <XAxis type="number" {...axisProps} unit="%" />
-                        <YAxis dataKey="name" type="category" {...axisProps} width={130} fontSize={11} />
-                        <Tooltip content={<ChartTooltip unit="percent" />} />
-                        <Bar dataKey="value" name="Factor Weight" fill="var(--color-chart-1)" radius={[0, 4, 4, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </Panel>
-
-              {/* ── SECTION F: UNUSUAL BUSINESS ACTIVITY ──────────────────── */}
-              <Panel
-                title="Unusual Business Activity (Anomaly Detection)"
-                subtitle="Daily performance benchmarked against weekday-matched rolling medians using MAD"
-                actions={
-                  selectedAnomalyDay && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setSelectedAnomalyDay(null)}
-                      className="text-xs text-muted-foreground"
-                    >
-                      Clear Inspection
-                    </Button>
-                  )
-                }
-              >
-                <ResponsiveContainer width="100%" height={230}>
-                  <ComposedChart
-                    data={unusualActivity.map((a) => ({ ...a, flag: a.is_anomaly ? a.actual : null }))}
-                    onClick={(e) => {
-                      if (e && e.activePayload && e.activePayload[0]) {
-                        setSelectedAnomalyDay(e.activePayload[0].payload as RcaDailyAnomaly);
-                      }
-                    }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-                    <XAxis dataKey="date" tickFormatter={shortDate} {...axisProps} />
-                    <YAxis {...axisProps} width={65} tickFormatter={(v) => summary?.unit === "currency" ? fmt(v, "currency") : `${v}`} />
-                    <Tooltip content={<ChartTooltip unit={summary?.unit || "currency"} />} />
-                    <Line dataKey="expected" name="Expected Baseline" stroke="var(--color-muted-foreground)" strokeDasharray="4 4" dot={false} />
-                    <Line dataKey="actual" name="Actual Performance" stroke="var(--color-chart-1)" strokeWidth={2} dot={false} />
-                    <Scatter dataKey="flag" name="Unusual Anomaly" fill="var(--color-critical)" />
-                  </ComposedChart>
-                </ResponsiveContainer>
-
-                {/* Day Inspection Banner */}
-                {selectedAnomalyDay ? (
-                  <div className="mt-3 rounded-lg border border-critical/30 bg-critical-soft/30 p-3 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-foreground">
-                        Inspecting Date: {selectedAnomalyDay.date} ({selectedAnomalyDay.day_name})
-                      </span>
-                      <Pill tone={selectedAnomalyDay.severity === "critical" ? "critical" : "warning"}>
-                        {selectedAnomalyDay.severity.toUpperCase()} ANOMALY
-                      </Pill>
-                    </div>
-                    <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-                      <div className="rounded bg-background/80 p-1.5 border border-border">
-                        <span className="text-[10px] text-muted-foreground block">Actual</span>
-                        <span className="font-bold">{formatMetricVal(selectedAnomalyDay.actual)}</span>
-                      </div>
-                      <div className="rounded bg-background/80 p-1.5 border border-border">
-                        <span className="text-[10px] text-muted-foreground block">Expected</span>
-                        <span className="font-bold">{formatMetricVal(selectedAnomalyDay.expected)}</span>
-                      </div>
-                      <div className="rounded bg-background/80 p-1.5 border border-border">
-                        <span className="text-[10px] text-muted-foreground block">Deviation</span>
-                        <span className={`font-bold ${selectedAnomalyDay.deviation_pct >= 0 ? "text-success" : "text-critical"}`}>
-                          {selectedAnomalyDay.deviation_pct >= 0 ? "+" : ""}{selectedAnomalyDay.deviation_pct}%
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="mt-2 text-[11px] text-muted-foreground text-center">
-                    Red scatter points indicate statistical anomalies (Median Absolute Deviation |Z| ≥ 2.0). Click any point to inspect day details.
-                  </p>
-                )}
-              </Panel>
-            </div>
-
-            {/* ── SECTION E: BUSINESS IMPACT BREAKDOWN ─────────────────────── */}
-            <Panel
-              title="Where Did the Change Occur?"
-              subtitle="Inspect variance by Product SKU, Category, Sales Channel, and Customer Segment"
-            >
-              <Tabs value={breakdownTab} onValueChange={(v) => setBreakdownTab(v as typeof breakdownTab)}>
-                <div className="border-b border-border pb-3 mb-4 flex items-center justify-between">
-                  <TabsList>
-                    <TabsTrigger value="products">Products & SKUs</TabsTrigger>
-                    <TabsTrigger value="categories">Categories</TabsTrigger>
-                    <TabsTrigger value="channels">Sales Channels</TabsTrigger>
-                    <TabsTrigger value="segments">Customer Segments</TabsTrigger>
-                  </TabsList>
-                  <span className="text-xs text-muted-foreground hidden sm:inline">
-                    Click any product or category to filter diagnostic
-                  </span>
-                </div>
-
-                {/* Tab 1: Products */}
-                <TabsContent value="products">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
-                      <thead>
-                        <tr className="border-b border-border text-left font-semibold text-muted-foreground">
-                          <th className="py-2.5 pr-4">Product Name & SKU</th>
-                          <th className="py-2.5 px-3">Category</th>
-                          <th className="py-2.5 px-3">Stock Status</th>
-                          <th className="py-2.5 px-3 text-right">Previous</th>
-                          <th className="py-2.5 px-3 text-right">Current</th>
-                          <th className="py-2.5 px-3 text-right">Change</th>
-                          <th className="py-2.5 pl-3 text-right">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border">
-                        {(businessImpact?.by_product || []).map((item) => (
-                          <tr key={item.id} className="hover:bg-muted/30 transition-colors">
-                            <td className="py-2.5 pr-4">
-                              <span className="font-semibold text-foreground block">{item.name}</span>
-                              <span className="text-[10px] font-mono text-muted-foreground">{item.id}</span>
-                            </td>
-                            <td className="py-2.5 px-3 text-muted-foreground">{item.secondary_info}</td>
-                            <td className="py-2.5 px-3">
-                              <span className={`inline-flex items-center rounded px-2 py-0.5 text-[10px] font-semibold ${
-                                item.status === "Out of Stock"
-                                  ? "bg-critical-soft text-critical"
-                                  : item.status === "Low Stock"
-                                  ? "bg-warning-soft text-warning"
-                                  : "bg-success-soft text-success"
-                              }`}>
-                                {item.status}
-                              </span>
-                            </td>
-                            <td className="py-2.5 px-3 text-right text-muted-foreground">
-                              {formatMetricVal(item.previous_val)}
-                            </td>
-                            <td className="py-2.5 px-3 text-right font-medium text-foreground">
-                              {formatMetricVal(item.current_val)}
-                            </td>
-                            <td className="py-2.5 px-3 text-right font-bold">
-                              <span className={item.pct_change >= 0 ? "text-success" : "text-critical"}>
-                                {item.pct_change >= 0 ? "+" : ""}{item.pct_change.toFixed(1)}%
-                              </span>
-                            </td>
-                            <td className="py-2.5 pl-3 text-right">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setFilterProduct(item.id)}
-                                className="h-7 text-[11px] px-2"
-                              >
-                                Filter RCA
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </TabsContent>
-
-                {/* Tab 2: Categories */}
-                <TabsContent value="categories">
-                  <div className="grid gap-6 lg:grid-cols-2">
-                    <ResponsiveContainer width="100%" height={240}>
-                      <BarChart layout="vertical" data={businessImpact?.by_category || []}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" horizontal={false} />
-                        <XAxis type="number" {...axisProps} tickFormatter={(v) => fmt(v, "currency")} />
-                        <YAxis dataKey="name" type="category" {...axisProps} width={110} fontSize={11} />
-                        <Tooltip content={<ChartTooltip unit="currency" />} />
-                        <Bar dataKey="current_val" name="Current Revenue" fill="var(--color-chart-1)" radius={[0, 4, 4, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-
-                    <div className="space-y-2 overflow-y-auto max-h-60 pr-1">
-                      {(businessImpact?.by_category || []).map((cat) => (
-                        <div key={cat.id} className="flex items-center justify-between p-2 rounded-lg border border-border bg-muted/20 text-xs">
-                          <div>
-                            <span className="font-semibold text-foreground">{cat.name}</span>
-                            <span className="text-[10px] text-muted-foreground block">
-                              Share: {cat.share_pct}% of total
-                            </span>
-                          </div>
-                          <div className="text-right">
-                            <span className="font-bold text-foreground block">{formatMetricVal(cat.current_val)}</span>
-                            <span className={`text-[11px] font-semibold ${cat.pct_change >= 0 ? "text-success" : "text-critical"}`}>
-                              {cat.pct_change >= 0 ? "+" : ""}{cat.pct_change.toFixed(1)}%
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </TabsContent>
-
-                {/* Tab 3: Channels */}
-                <TabsContent value="channels">
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {(businessImpact?.by_channel || []).map((ch) => (
-                      <div key={ch.id} className="p-3.5 rounded-lg border border-border bg-card">
-                        <span className="text-xs font-semibold text-foreground">{ch.name}</span>
-                        <p className="mt-1 font-display text-base font-bold text-foreground">
-                          {formatMetricVal(ch.current_val)}
-                        </p>
-                        <div className="mt-1 flex items-center justify-between text-[11px]">
-                          <span className="text-muted-foreground">{ch.share_pct}% share</span>
-                          <span className={`font-semibold ${ch.pct_change >= 0 ? "text-success" : "text-critical"}`}>
-                            {ch.pct_change >= 0 ? "+" : ""}{ch.pct_change.toFixed(1)}%
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </TabsContent>
-
-                {/* Tab 4: Segments */}
-                <TabsContent value="segments">
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {(businessImpact?.by_segment || []).map((seg) => (
-                      <div key={seg.id} className="p-3.5 rounded-lg border border-border bg-card">
-                        <span className="text-xs font-semibold text-foreground">{seg.name}</span>
-                        <p className="mt-1 font-display text-base font-bold text-foreground">
-                          {formatMetricVal(seg.current_val)}
-                        </p>
-                        <div className="mt-1 flex items-center justify-between text-[11px]">
-                          <span className="text-muted-foreground">{seg.share_pct}% share</span>
-                          <span className={`font-semibold ${seg.pct_change >= 0 ? "text-success" : "text-critical"}`}>
-                            {seg.pct_change >= 0 ? "+" : ""}{seg.pct_change.toFixed(1)}%
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </TabsContent>
-              </Tabs>
-            </Panel>
-
-            {/* ── SECTION G: RELATED EVENT TIMELINE ───────────────────────── */}
-            <Panel
-              title="Related Event Timeline"
-              subtitle="Verified commercial events recorded across promotions, marketing, competitor pricing, and warehouse logs"
-            >
-              {timelineEvents.length > 0 ? (
-                <div className="space-y-3">
-                  {timelineEvents.map((event) => (
-                    <div
-                      key={event.event_id}
-                      className="flex items-start gap-3 p-3 rounded-xl border border-border bg-card hover:bg-muted/20 transition-colors"
-                    >
-                      <div className="mt-0.5 rounded-lg bg-muted p-2 text-foreground shrink-0">
-                        {event.event_type === "promotion" && <Calendar className="size-4 text-purple-500" />}
-                        {event.event_type === "marketing" && <Zap className="size-4 text-blue-500" />}
-                        {event.event_type === "competitor" && <TrendingDown className="size-4 text-amber-500" />}
-                        {event.event_type === "inventory" && <Package className="size-4 text-critical" />}
-                      </div>
-
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-foreground text-xs">{event.title}</span>
-                          <span className="text-[11px] font-mono text-muted-foreground">{event.date}</span>
-                        </div>
-                        <p className="mt-0.5 text-xs text-muted-foreground">{event.description}</p>
-                        {event.affected_entity && (
-                          <span className="inline-block mt-1.5 text-[10px] text-muted-foreground bg-muted/60 px-2 py-0.5 rounded">
-                            Target: {event.affected_entity}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                  <p className="text-[11px] text-muted-foreground italic">
-                    Note: Events reflect verified enterprise database logs during this period. Temporal alignment with metric changes does not assume direct causation.
-                  </p>
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground py-6 text-center">
-                  No verified external promotional or competitor shock events logged during this specific time window.
-                </p>
-              )}
-            </Panel>
-
-            {/* ── SECTION H: RECOMMENDED INVESTIGATION & NEXT STEPS ────────── */}
-            <Panel
-              title="Recommended Investigation & Next Steps"
-              subtitle="Prioritized, evidence-backed actions linking directly to decision modules"
-            >
-              <div className="grid gap-4 sm:grid-cols-3">
-                {nextSteps.map((step) => (
-                  <div
-                    key={step.step_number}
-                    className="flex flex-col justify-between p-4 rounded-xl border border-border bg-card hover:border-analytics transition-all"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="inline-flex size-6 items-center justify-center rounded-full bg-analytics text-white text-xs font-bold">
-                          {step.step_number}
-                        </span>
-                        <span className="text-[11px] font-medium text-muted-foreground uppercase">
-                          {step.action_type.replace(/_/g, " ")}
-                        </span>
-                      </div>
-                      <h4 className="font-display text-sm font-bold text-foreground">{step.title}</h4>
-                      <p className="mt-1 text-xs text-muted-foreground">{step.description}</p>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-border">
-                      <Button
-                        variant="default"
-                        size="sm"
-                        asChild
-                        className="w-full text-xs flex items-center justify-between"
-                      >
-                        <Link to={step.link_path}>
-                          <span>Open in {step.link_module}</span>
-                          <ArrowRight className="size-3.5 ml-1" />
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Panel>
-
-            {/* ── SECTION I: ADVANCED ANALYSIS (COLLAPSED BY DEFAULT) ──────── */}
-            <Accordion type="single" collapsible className="w-full">
-              <AccordionItem value="advanced-ml" className="border border-border rounded-xl bg-card px-4">
-                <AccordionTrigger className="text-xs font-semibold text-muted-foreground hover:text-foreground">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="size-4 text-purple-500" />
-                    <span>Advanced Machine Learning & SHAP Explainability (Technical Details)</span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="pt-2 pb-4 text-xs space-y-5">
-                  {/* Model Benchmarking */}
-                  <div>
-                    <h5 className="font-semibold text-foreground mb-2">Model Validation & Benchmarks</h5>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-xs">
-                        <thead>
-                          <tr className="border-b border-border text-left font-semibold text-muted-foreground">
-                            <th className="py-2 pr-3">Model</th>
-                            <th className="py-2 px-3">R² Fit</th>
-                            <th className="py-2 px-3">MAE (INR)</th>
-                            <th className="py-2 px-3">RMSE (INR)</th>
-                            <th className="py-2 px-3">Rel Error</th>
-                            <th className="py-2 pl-3">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                          {(advanced?.model_benchmarks || []).map((bm) => (
-                            <tr key={bm.model_name}>
-                              <td className="py-2 pr-3 font-medium text-foreground">{bm.model_name}</td>
-                              <td className="py-2 px-3 font-mono">{bm.r2_score.toFixed(3)}</td>
-                              <td className="py-2 px-3">₹{bm.mae.toLocaleString()}</td>
-                              <td className="py-2 px-3">₹{bm.rmse.toLocaleString()}</td>
-                              <td className="py-2 px-3">{bm.relative_error_pct}%</td>
-                              <td className="py-2 pl-3">
-                                <span className={`inline-flex rounded px-2 py-0.5 text-[10px] font-semibold ${
-                                  bm.benchmark_status === "Best Among Tested Models"
-                                    ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/30"
-                                    : "bg-muted text-muted-foreground"
-                                }`}>
-                                  {bm.benchmark_status}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-
-                  {/* SHAP Feature Weights */}
-                  <div>
-                    <h5 className="font-semibold text-foreground mb-2">
-                      TreeSHAP Explainability Attributions (Human-Readable Feature Translations)
-                    </h5>
-                    <div className="space-y-2">
-                      {(advanced?.shap_features || []).map((feat) => {
-                        const maxShap = Math.max(...(advanced?.shap_features.map((x) => x.mean_abs_shap) || [1]));
-                        return (
-                          <div key={feat.feature} className="space-y-1">
-                            <div className="flex justify-between text-xs">
-                              <span className="font-medium text-foreground">{feat.business_meaning || feat.feature}</span>
-                              <span className="font-mono text-muted-foreground">
-                                SHAP: ₹{feat.mean_abs_shap.toLocaleString()}
-                              </span>
-                            </div>
-                            <div className="h-2 rounded-full bg-muted">
-                              <div
-                                className="h-2 rounded-full bg-purple-500"
-                                style={{ width: `${(feat.mean_abs_shap / maxShap) * 100}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Methodology Note */}
-                  <div className="rounded-lg bg-muted/40 p-3 text-[11px] text-muted-foreground border border-border">
-                    <span className="font-semibold text-foreground block mb-0.5">Methodology:</span>
-                    {advanced?.methodology_notes || "Models evaluated on historical dataset using time-series chronological validation."} Samples: {advanced?.training_sample_count || 365} daily records.
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-
-          </div>
-        );
-      }}</QueryState>
+      {period==="custom" && !(startDate && endDate) ? <p>Select both dates to compare periods.</p> :
+        <QueryState q={q}>{d=><Results data={d}/>}</QueryState>}
     </div>
   );
+}
+
+const labels:Record<string,string> = {revenue:"Net revenue",gross_revenue:"Gross sales",order_count:"Orders placed",
+  aov:"Net average order value",gross_profit:"Gross profit",return_rate:"Return rate",cancellation_rate:"Cancellation rate",
+  availability:"Inventory availability",marketing_spend:"Marketing spend"};
+const counts=["order_count","cancelled","returned","fulfilled"];
+const rates=["availability","return_rate","cancellation_rate","undercut_rate"];
+function show(k:string,v:number|null|undefined){
+  if(v==null)return "Unavailable";
+  const n=v.toLocaleString("en-IN",{maximumFractionDigits:2});
+  return rates.includes(k)?n+"%":counts.includes(k)?n:"₹"+n;
+}
+function Results({data:d}:{data:RcaData}){
+  const [dim,setDim]=useState<keyof RcaData["business_impact"]>("by_product");
+  const s=d.summary,k=s.metric_key,finance=d.financial_impact;
+  const val=(v:number|null)=>show(k,v);
+  const rows=d.business_impact[dim];
+  const explain=useQuery({queryKey:["rca-model",s.period_current_label],queryFn:()=>api.rcaExplain(s.period_current_label.slice(-10)),enabled:false,retry:false});
+  const daily=d.unusual_activity;
+  const flags=daily.filter(x=>x.is_anomaly);
+  return <div className="space-y-5">
+    <Panel title={s.metric_label} subtitle={s.investigation_scope??"All orders"}>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[[s.period_current_label,val(s.current_value)],[s.period_previous_label,val(s.previous_value)],
+          ["Period change",s.absolute_change==null?"Unavailable":rates.includes(k)?s.absolute_change.toFixed(2)+" pp":val(s.absolute_change)]].map(([name,value])=>
+          <div key={name} className="rounded-lg bg-muted p-4"><div className="text-xs text-muted-foreground">{name}</div>
+            <strong className="block text-xl mt-2">{value}</strong></div>)}
+      </div>
+      <p className="text-sm mt-3">{s.percent_change==null?"Relative change unavailable without a nonzero baseline.":s.percent_change.toFixed(2)+"% relative change."} Dates use the original order date, including subsequent refunds.</p>
+    </Panel>
+    <Panel title="Business metrics" subtitle="Context for the selected period. These changes alone do not establish a cause.">
+      <div className="overflow-auto"><table className="w-full text-sm text-right">
+        <thead><tr><th className="text-left">Metric</th><th>Previous</th><th>Current</th></tr></thead>
+        <tbody>{Object.entries({...labels,fulfilled:"Fulfilled orders",returned:"Returned orders",cancelled:"Cancelled orders",refunds:"Recorded refunds",discounts:"Discounts",undercut_rate:"Historical offers below our price"}).map(([id,title])=>
+          <tr key={id} className={"border-t "+(id===k?"bg-muted font-semibold":"")}><td className="py-2 text-left">{title}</td>
+            <td>{show(id,d.metrics.previous[id])}</td><td>{show(id,d.metrics.current[id])}</td></tr>)}</tbody>
+      </table></div>
+      <details className="mt-3 text-xs leading-6"><summary className="cursor-pointer font-semibold">How these metrics are calculated</summary>
+        <p>Orders placed includes every status. Fulfilled includes delivered, completed and returned orders. Net revenue uses fulfilled amounts less refunds. Gross sales uses fulfilled quantities at original unit prices.</p>
+        <p>Average order value divides net revenue by distinct fulfilled orders. Returns use fulfilled orders as the denominator. Cancellations use all orders placed. Rate differences are in percentage points (pp).</p>
+        <p>Gross profit deducts item costs for retained goods, assuming returned items recover their cost. Product shares of order amounts and refunds use discounted line values.</p>
+        <p>Availability measures recorded product-days with positive closing stock. Marketing spend and historical competitor prices apply only store-wide. Inventory cannot be split by channel or customer segment.</p>
+      </details>
+    </Panel>
+    {finance.is_additive_waterfall && <Panel title="What changed in rupees" subtitle="Signed contributions to the difference between periods">
+      <ResponsiveContainer width="100%" height={215}><BarChart data={finance.steps} layout="vertical">
+        <XAxis type="number" fontSize={11}/><YAxis type="category" dataKey="name" width={145} fontSize={11}/><Tooltip/>
+        <Bar dataKey="value" name="Change (INR)">{finance.steps.map(i=><Cell key={i.name} fill={i.value<0?"#c2413d":"#087c73"}/>)}</Bar>
+      </BarChart></ResponsiveContainer>
+      <div className="flex flex-wrap gap-4 text-sm">{finance.steps.map(i=><span key={i.name}>{i.name} <strong>{val(i.value)}</strong></span>)}</div>
+      <p className="mt-3 text-xs">{finance.reconciliation_verified?"Verified against the total change.":"Unreconciled difference "+val(finance.unexplained_residual)} Cancelled and pending orders are excluded from both periods.</p>
+    </Panel>}
+    <Panel title="Where the metric changed" subtitle="Largest absolute changes first. An order can appear in multiple product groups.">
+      <div className="flex flex-wrap gap-2">{(Object.keys(d.business_impact) as (typeof dim)[]).map(id=>
+        <Button key={id} variant={dim===id?"default":"outline"} onClick={()=>setDim(id)}>{id.slice(3)}</Button>)}</div>
+      {rows.length?<div className="max-h-80 overflow-auto mt-3"><table className="w-full text-right text-sm">
+        <thead><tr><th className="text-left">Group</th><th>Previous</th><th>Current</th><th>Change</th></tr></thead>
+        <tbody>{rows.map(i=><tr className="border-t" key={i.id}><td className="py-2 text-left">{i.name} {i.id!==i.name&&i.id}</td><td>{val(i.previous_val)}</td><td>{val(i.current_val)}</td><td>{rates.includes(k)&&i.abs_change!=null?i.abs_change.toFixed(2)+" pp":val(i.abs_change)}</td></tr>)}</tbody>
+      </table></div>:<p className="mt-3 text-sm">No comparable breakdown for this metric and period.</p>}
+    </Panel>
+    <Panel title="Anomaly detection" subtitle="Daily observations against a weekly baseline built from earlier dates only.">
+      {daily.length?<div className="space-y-4">
+        <div className="flex flex-wrap gap-5 text-sm">
+          <strong>{flags.length} alerts</strong>
+          <span>{flags.filter(i=>i.severity==="critical").length} critical</span>
+          <span>{daily.filter(i=>i.is_anomaly!=null).length} days scored</span>
+          <span>{daily.filter(i=>i.isolation_score!=null).length} checked by Isolation Forest</span>
+        </div>
+        <ResponsiveContainer width="100%" height={260}><LineChart data={daily}>
+          <CartesianGrid vertical={false}/><XAxis dataKey="date" tickFormatter={shortDate}/><YAxis width={90} fontSize={11}/><Tooltip/>
+          <Line dataKey="expected" name="Seasonal baseline" stroke="#64748b" strokeDasharray="4 4" dot={false}/>
+          <Line dataKey="actual" name={s.metric_label} stroke="#087c73" dot={daily.length===1}/>
+          <Line dataKey="flag" name="Alert" stroke="none" dot={{r:4,fill:"#c2413d"}} isAnimationActive={false}/>
+        </LineChart></ResponsiveContainer>
+        <p className="text-xs">Green shows observed values. The dashed line shows expected values. Red dots flag unusual days for investigation. Missing dates are omitted.</p>
+        {daily.some(i=>i.is_anomaly==null)&&<p className="text-sm">Some days have insufficient history or variation to score.</p>}
+        <div className="max-h-80 overflow-auto"><table className="w-full text-sm text-right whitespace-nowrap">
+          <thead className="sticky top-0 bg-background"><tr>{["Date","Status","Actual","Expected","Difference","Robust Z","MAD","Forest score","Evidence"].map(t=><th className="px-2 py-2" key={t}>{t}</th>)}</tr></thead>
+          <tbody>{[...flags,...daily.filter(i=>!i.is_anomaly)].map(i=><tr className="border-t" key={i.date}>
+            <td className="p-2">{i.date}</td><td className={i.is_anomaly?"text-critical font-semibold":""}>{i.severity}</td>
+            <td className="p-2">{val(i.actual)}</td><td>{val(i.expected)}</td>
+            <td className="p-2">{rates.includes(k)?i.deviation_abs.toFixed(2)+" pp":val(i.deviation_abs)}</td>
+            <td>{i.robust_z?.toFixed(2)??"-"}</td><td className="p-2">{i.mad?.toFixed(2)??"-"}</td>
+            <td>{i.isolation_score?.toFixed(4)??"-"}</td><td className="p-2">{i.signals.join(" + ")||i.method}</td>
+          </tr>)}</tbody></table></div>
+      </div>:<p>Insufficient history. At least four prior observations of the same weekday are needed for a baseline.</p>}
+      <details className="mt-4 text-xs leading-6"><summary className="cursor-pointer font-semibold">How alerts are calculated</summary>
+        <p>Seasonal decomposition (STL) estimates the trend and weekly pattern from 4 to 12 complete weeks. Exact weekly patterns use their observed trend. Gaps can trigger a same-weekday median fallback.</p>
+        <p>MAD is the median absolute deviation of past prediction errors. After 14 errors, a robust Z-score of +3.5 or higher or -3.5 or lower flags a change. A break from a perfectly flat error history is flagged separately.</p>
+        <p>Isolation Forest looks for unusual combinations of prediction error and week-over-week change using at least 42 earlier pairs. Positive scores flag unusual activity. A dash means no score is available.</p>
+        <p>Two signals or an absolute Z-score of 5 or more mark a critical day. A flag alone cannot establish the cause. Check promotions and product changes for the same dates.</p>
+      </details>
+    </Panel>
+    {daily.length>0 && d.controls && <DiscoveryPanel key={JSON.stringify(d.controls)} data={d}/>}
+    {d.event_timeline.length>0&&<Panel title="Promotions during this period">{d.event_timeline.map(e=><p key={e.event_id}>{e.title} · {e.date} · {e.description}</p>)}</Panel>}
+    {k==="revenue" && s.investigation_scope==="Store-wide" && <Panel title="Optional model explanation" subtitle="TreeSHAP explains the separate XGBoost booked-sales prediction for the last day. It cannot attribute historical net revenue changes.">
+      <Button disabled={explain.isFetching} onClick={()=>explain.refetch()}>Explain model prediction</Button>
+      {explain.isError&&<p>Model explanation unavailable for this date.</p>}
+      {explain.data&&<><p className="my-3">{explain.data.natural_language_xai_summary}</p>{explain.data.waterfall_contributions.map(i=><p key={i.feature}>{i.feature} · {val(i.shap_value)}</p>)}</>}
+    </Panel>}
+  </div>
+}
+
+const dimensions:Record<string,string> = {
+  product_id:"Products", category:"Categories", channel:"Sales channels",
+  customer_segment:"Customer segments", ad_channel:"Advertising channels"
+};
+
+function DiscoveryPanel({data}:{data:RcaData}) {
+  const days = [...data.unusual_activity].sort((a,b)=>
+    Number(!!b.is_anomaly)-Number(!!a.is_anomaly) || Math.abs(b.deviation_abs)-Math.abs(a.deviation_abs));
+  const [day,setDay] = useState(days[0]!.date);
+  const [tab,setTab] = useState("");
+  const [focus,setFocus] = useState<{dim:string;key:string;label:string}>();
+  const c = data.controls, metric = data.summary.metric_key;
+  const params = {day,metric,filter_product_id:c.filter_product_id||undefined,
+    filter_channel:c.filter_channel||undefined,filter_segment:c.filter_segment||undefined,
+    filter_category:c.filter_category||undefined,drill:focus?.dim,key:focus?.key};
+  const query = useQuery({queryKey:["rca-discovery",params],queryFn:()=>api.rcaDiscovery(params),retry:false});
+  const report = query.data;
+  const tabs = Object.keys(report?.groups??{}).filter(t=>t!==focus?.dim);
+  const active = tabs.includes(tab)?tab:tabs[0]!;
+  const fmt = (v:number)=>rates.includes(metric)?v.toFixed(3)+" pp":show(metric,v);
+  return <Panel title="Daily change drivers" subtitle="Explore where the difference came from. These comparisons alone cannot prove a cause.">
+    <select aria-label="Investigation day" className="border rounded-md p-2 bg-background text-sm" value={day}
+      onChange={e=>{setDay(e.target.value);setFocus(undefined)}}>
+      {days.map(d=><option key={d.date} value={d.date}>{d.date} / {d.severity} / {fmt(d.deviation_abs)}</option>)}
+    </select>
+    {query.isLoading && <p role="status">Comparing prior weekdays...</p>}
+    {query.error && <p role="alert">{query.error.message}</p>}
+    {report && <div className="space-y-3 mt-3 text-sm">
+      {report.model && report.reasons && <SalesSummary day={day}/>}
+      {report.model && <section className="rounded-lg border p-4 space-y-2">
+        <h3 className="font-semibold text-base">XGBoost sales explanation (SHAP)</h3>
+        <p>Model baseline <strong>{fmt(report.model.base)}</strong> / Estimated sales <strong>{fmt(report.model.estimate)}</strong> / Actual minus estimate <strong>{fmt(report.model.residual)}</strong></p>
+        <p>These factors move the estimate away from the model baseline. Retained units exclude returns and cancellations. Retained price mix is the average catalogue price per kept unit. Promotion uses the highest active discount.</p>
+        <div className="grid gap-2 sm:grid-cols-2">{report.model.factors.map(f=>
+          <div className="flex justify-between border-b py-1" key={f.name}>
+            <span className="capitalize">{f.name}</span><strong>{f.impact>=0?"+":"-"}{fmt(Math.abs(f.impact))}</strong>
+          </div>)}</div>
+        <p className="text-xs text-muted-foreground">Store-wide model trained on 2021–2024 simulation data. It uses observed orders and returns to explain past sales. SHAP shows associations, not proof of cause. Keep these estimates separate from the accounting breakdown.</p>
+      </section>}
+      {report.reasons && <SalesReasons reasons={report.reasons}/>}
+      {focus ? <p><button className="underline mr-3" onClick={()=>{setTab(focus.dim);setFocus(undefined)}}>All groups</button>
+        {focus.label} contributed <strong>{fmt(report.change)}</strong></p> :
+        <p>Change from the last {report.days} matching weekdays <strong>{fmt(report.change)}</strong>
+          {" / "}Seasonal adjustment <strong>{fmt(report.adjustment)}</strong>
+          {" / "}Difference from expected <strong>{fmt(report.deviation)}</strong></p>}
+      <div className="flex flex-wrap gap-2">{tabs.map(t=><Button size="sm" variant={active===t?"default":"outline"}
+        key={t} onClick={()=>setTab(t)}>{dimensions[t]}</Button>)}</div>
+      <div className="overflow-auto max-h-80"><table className="w-full text-right whitespace-nowrap" aria-label="Daily contributions">
+        <thead className="sticky top-0 bg-background"><tr><th className="text-left">{dimensions[active]}</th>
+          <th>Usual share</th><th>Actual share</th><th>Change</th><th>Effect</th></tr></thead>
+        <tbody>{report.groups[active]!.map(row=><tr key={row.key} className="border-t">
+          <td className="py-2 text-left">{!focus && tabs.length>1 ?
+            <button className="underline" onClick={()=>{setFocus({dim:active,key:row.key,label:row.label});setTab("")}}>{row.label}</button>:row.label}</td>
+          <td>{fmt(row.usual)}</td><td>{fmt(row.actual)}</td><td className="font-semibold">{fmt(row.delta)}</td><td>{row.effect}</td>
+        </tr>)}</tbody>
+      </table></div>
+      <p className="text-xs text-muted-foreground">Drivers move with the daily difference. Offsets move against it. Each tab explains the same change, so use one at a time. The seasonal adjustment bridges the weekday average and the model expectation.
+        {metric==="order_count" && " Orders are split equally across their selected lines."}
+        {(rates.includes(metric)||metric==="aov") && " Shares use the full daily denominator."}</p>
+    </div>}
+  </Panel>
+}
+
+function SalesReasons({reasons:r}:{reasons:NonNullable<import("@/lib/types").Discovery["reasons"]>}) {
+  const money=(v:number)=>show("revenue",v);
+  const number=(v:number)=>v.toLocaleString("en-IN",{maximumFractionDigits:2});
+  const diff=r.actual-r.expected;
+  const seasonal=r.factors.find(row=>row.name.startsWith("Weekday average"));
+  const lead=r.factors.find(row=>row!==seasonal && row.impact*diff>0);
+  return <section className="rounded-lg border p-4 space-y-3">
+    <h3 className="font-semibold text-base">Why sales changed</h3>
+    <p>Sales were {money(r.actual)} against an expectation of {money(r.expected)}.
+      {Math.abs(diff)<0.005 ? " Sales matched expectations." : lead &&
+        <> The largest measured business contribution to the {diff>0?"increase":"decrease"} came from <strong>{lead.name.toLowerCase()}</strong> ({money(lead.impact)}).</>}</p>
+    {seasonal && Math.abs(seasonal.impact)>Math.abs(diff)/2 && seasonal.impact*diff>0 &&
+      <p>More than half the gap reflects the difference between the seasonal expectation and typical weekday sales.</p>}
+    <div className="overflow-auto"><table className="w-full whitespace-nowrap text-right">
+      <thead><tr><th className="text-left">Factor</th><th>From</th><th>To</th><th>Sales impact</th></tr></thead>
+      <tbody>{r.factors.map(f=>{
+        const format=f.unit==="orders"?number:money;
+        return <tr key={f.name} className="border-t"><td className="text-left py-2">{f.name}</td>
+          <td>{format(f.before)}</td><td>{format(f.after)}</td><td className="font-semibold">{money(f.impact)}</td></tr>
+      })}</tbody>
+    </table></div>
+    <p>Orders placed moved from {number(r.usual_placed)} to {r.placed}. Cancellations moved from {number(r.usual_cancellations)} to {r.cancellations}.</p>
+    {r.promotions.length>0 && <p>Store promotions on this date included {r.promotions.join(", ")}. Their individual sales effects are unknown.</p>}
+    <p className="text-xs text-muted-foreground">We compare matching weekdays with the selected day. We value changes in fulfilled orders at the usual basket value, then apply basket changes to today's orders. The seasonal row connects the expected sales to the weekday average. These impacts already include the group changes below.</p>
+  </section>
+}
+
+function SalesSummary({day}:{day:string}) {
+  const query = useQuery({queryKey:["rca-summary",day],queryFn:()=>api.rcaSummary(day),
+    retry:false, enabled:false, gcTime:0});
+  const summary = query.data;
+  return <section className="rounded-lg bg-muted p-4 space-y-3">
+    <h3 className="font-semibold text-base">Sales insights and next steps</h3>
+    <Button disabled={query.isFetching} onClick={()=>query.refetch()}>
+      {query.isFetching?"Preparing insights...":summary?"Refresh insights":"Generate Groq summary"}
+    </Button>
+    {query.error && <p role="alert">{query.error.message}</p>}
+    {summary && !query.isFetching && !query.error && <>
+      <p className="text-xs">{summary.source} / {day}</p>
+      <p>{summary.business}</p><p>{summary.model}</p>
+      <strong>What to check</strong>
+      <ul className="list-disc pl-5">{summary.actions.map((a,i)=><li key={i}>{a}</li>)}</ul>
+    </>}
+    <p className="text-xs text-muted-foreground">Only aggregate business changes and model contributions are sent to Groq. These are leads to investigate.</p>
+  </section>
 }

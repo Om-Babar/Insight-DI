@@ -1,0 +1,195 @@
+{
+  "overall_status": "PASS",
+  "hard_gates_passed": true,
+  "levels": {
+    "level_1_schema": {
+      "status": "PASS",
+      "level": "Level 1: Schema & Constraints",
+      "is_hard_gate": true,
+      "table_reports": {
+        "customers": {
+          "row_count": 5000,
+          "missing_columns": [],
+          "unexpected_columns": [],
+          "null_violations": {},
+          "pk_duplicates": 0
+        },
+        "products": {
+          "row_count": 500,
+          "missing_columns": [],
+          "unexpected_columns": [],
+          "null_violations": {},
+          "pk_duplicates": 0
+        },
+        "orders": {
+          "row_count": 299089,
+          "missing_columns": [],
+          "unexpected_columns": [],
+          "null_violations": {},
+          "pk_duplicates": 0
+        },
+        "order_items": {
+          "row_count": 476415,
+          "missing_columns": [],
+          "unexpected_columns": [],
+          "null_violations": {},
+          "pk_duplicates": 0
+        },
+        "inventory": {
+          "row_count": 547500,
+          "missing_columns": [],
+          "unexpected_columns": [],
+          "null_violations": {},
+          "pk_duplicates": 0
+        },
+        "promotions": {
+          "row_count": 27,
+          "missing_columns": [],
+          "unexpected_columns": [],
+          "null_violations": {},
+          "pk_duplicates": 0
+        },
+        "marketing": {
+          "row_count": 5475,
+          "missing_columns": [],
+          "unexpected_columns": [],
+          "null_violations": {},
+          "pk_duplicates": 0
+        },
+        "competitors": {
+          "row_count": 366000,
+          "missing_columns": [],
+          "unexpected_columns": [],
+          "null_violations": {},
+          "pk_duplicates": 0
+        }
+      },
+      "failures": []
+    },
+    "level_2_referential_integrity": {
+      "status": "PASS",
+      "level": "Level 2: Referential Integrity",
+      "is_hard_gate": true,
+      "relationship_reports": [
+        {
+          "relationship": "orders.customer_id -> customers.customer_id",
+          "total_references": 299089,
+          "valid_references": 299089,
+          "invalid_references": 0,
+          "nullable": false,
+          "status": "PASS"
+        },
+        {
+          "relationship": "orders.promotion_id -> promotions.promotion_id",
+          "total_references": 81543,
+          "valid_references": 81543,
+          "invalid_references": 0,
+          "nullable": true,
+          "status": "PASS"
+        },
+        {
+          "relationship": "order_items.order_id -> orders.order_id",
+          "total_references": 476415,
+          "valid_references": 476415,
+          "invalid_references": 0,
+          "nullable": false,
+          "status": "PASS"
+        },
+        {
+          "relationship": "order_items.product_id -> products.product_id",
+          "total_references": 476415,
+          "valid_references": 476415,
+          "invalid_references": 0,
+          "nullable": false,
+          "status": "PASS"
+        },
+        {
+          "relationship": "inventory.product_id -> products.product_id",
+          "total_references": 547500,
+          "valid_references": 547500,
+          "invalid_references": 0,
+          "nullable": false,
+          "status": "PASS"
+        },
+        {
+          "relationship": "competitors.product_id -> products.product_id",
+          "total_references": 366000,
+          "valid_references": 366000,
+          "invalid_references": 0,
+          "nullable": false,
+          "status": "PASS"
+        }
+      ],
+      "failures": [],
+      "summary": {
+        "total_references": 2246962,
+        "valid_references": 2246962,
+        "invalid_references": 0
+      }
+    },
+    "level_3_business_rules": {
+      "status": "PASS",
+      "level": "Level 3: Business Rules & Accounting Invariants",
+      "is_hard_gate": true,
+      "rule_reports": {
+        "BR-01-CUSTOMER-TEMPORAL": {
+          "description": "customer.registration_date <= first order_date",
+          "violations": 0,
+          "status": "PASS"
+        },
+        "BR-03-PRICE-CONSISTENCY": {
+          "description": "final_price == round(unit_price * (1 - discount_pct / 100), 2)",
+          "violations": 0,
+          "status": "PASS"
+        },
+        "BR-04-ORDER-TOTAL-RECONCILIATION": {
+          "description": "order.total_amount == sum(final_price * quantity)",
+          "violations": 0,
+          "status": "PASS"
+        },
+        "BR-05-INVENTORY-CONSERVATION": {
+          "description": "closing_stock == opening_stock + restocked_units - units_sold",
+          "violations": 0,
+          "status": "PASS"
+        },
+        "BR-06-INVENTORY-NON-NEGATIVITY": {
+          "description": "stock quantities >= 0",
+          "violations": 0,
+          "status": "PASS"
+        },
+        "BR-07-STOCKOUT-FLAG": {
+          "description": "stockout_flag == (closing_stock == 0)",
+          "violations": 0,
+          "status": "PASS"
+        },
+        "BR-08-PRODUCT-PRICING": {
+          "description": "cost_price > 0, selling_price > 0, selling_price >= cost_price",
+          "violations": 0,
+          "status": "PASS"
+        },
+        "BR-09-PROMOTION-TEMPORAL": {
+          "description": "start_date <= end_date and promo active on order_date",
+          "violations": 0,
+          "status": "PASS"
+        },
+        "BR-10-DISCOUNT-BOUNDS": {
+          "description": "0.0 <= discount_pct <= 70.0%",
+          "violations": 0,
+          "status": "PASS"
+        },
+        "BR-11-ITEM-COST-PRICE": {
+          "description": "order_items.cost_price > 0",
+          "violations": 0,
+          "status": "PASS"
+        },
+        "BR-12-RETURN-REFUND-CONSISTENCY": {
+          "description": "Returned: refund > 0 & return_date >= order_date; Non-Returned: refund == 0 & return_date is null",
+          "violations": 0,
+          "status": "PASS"
+        }
+      },
+      "failures": []
+    }
+  },
+  "all_hard_gate_failures": []
+}

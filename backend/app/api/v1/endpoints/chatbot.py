@@ -38,6 +38,8 @@ async def query_business_chatbot(
             message="Chatbot query processed successfully.",
             data=response,
         )
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Chatbot failed: {str(e)}")
 
@@ -54,6 +56,14 @@ def generate_business_report(
     try:
         report_data = ReportGeneratorService.generate_report_data(db=db, request=request)
 
+        if request.format.lower() == "bundle":
+            # Keep both downloads tied to the exact same prediction after subsequent uploads.
+            from base64 import b64encode
+            return {"data": {
+                "report": report_data,
+                "pdf": b64encode(ReportGeneratorService.generate_pdf(report_data)).decode("ascii"),
+                "csv": ReportGeneratorService.generate_csv(report_data),
+            }}
         if request.format.lower() == "pdf":
             pdf_bytes = ReportGeneratorService.generate_pdf(report_data)
             return Response(
@@ -74,5 +84,7 @@ def generate_business_report(
                 message="Report generated successfully.",
                 data=report_data,
             )
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to generate report: {str(e)}")

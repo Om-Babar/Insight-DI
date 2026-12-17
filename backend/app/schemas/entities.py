@@ -88,6 +88,7 @@ class CompetitorOut(BaseModel):
 
 
 class OverviewSummaryOut(BaseModel):
+    revenue_trend: list[dict] = []
     total_revenue: float
     total_orders: int
     total_customers: int

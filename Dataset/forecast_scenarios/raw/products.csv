@@ -1,0 +1,501 @@
+product_id,product_name,category,brand,cost_price,selling_price,current_stock,reorder_level,rating
+PROD0001,DronaActive Resistance Bands Set,Sports,DronaActive,2857.29,4126.54,21,13,3.5
+PROD0002,SparkleGem Classic Analog Watch,Accessories,SparkleGem,640.58,886.17,47,35,4.3
+PROD0003,AksharGranth Financial Freedom Handbook,Books,AksharGranth,146.29,180.91,96,35,3.9
+PROD0004,DailyPantry Almonds 500g,Grocery,DailyPantry,89.54,108.12,67,34,4.6
+PROD0005,KitchenPro Non-Stick Fry Pan,Home & Kitchen,KitchenPro,3460.84,4484.04,64,18,3.9
+PROD0006,VedaRoots Organic Shampoo,Beauty & Personal Care,VedaRoots,236.42,355.59,33,20,3.5
+PROD0007,TrendNest Slim-fit Chinos,Fashion,TrendNest,3313.16,4841.8,50,24,4.3
+PROD0008,VidyaPublishing Mindful Living,Books,VidyaPublishing,362.9,481.3,83,25,4.4
+PROD0009,IndiCore USB-C Hub,Electronics,IndiCore,1588.95,2130.22,54,18,4.4
+PROD0010,FarmPristine Raw Honey 500g,Grocery,FarmPristine,209.78,238.35,127,52,3.7
+PROD0011,StaminaX Hydration Bottle,Sports,StaminaX,2518.51,3994.71,114,24,4.2
+PROD0012,PureLiving Pressure Cooker 3L,Home & Kitchen,PureLiving,1234.73,1546.51,36,27,3.4
+PROD0013,UrbanDesi Linen Shirt,Fashion,UrbanDesi,562.23,936.08,113,44,4.0
+PROD0014,SteelCraft Stainless Steel Kadhai,Home & Kitchen,SteelCraft,4572.45,5831.25,33,22,3.5
+PROD0015,AyurGlow Vitamin C Serum,Beauty & Personal Care,AyurGlow,537.93,1009.17,146,30,3.5
+PROD0016,LuxeOrganics Organic Shampoo,Beauty & Personal Care,LuxeOrganics,1162.47,1867.0,65,22,3.8
+PROD0017,VidyaPublishing Data Analytics Essentials,Books,VidyaPublishing,499.12,638.03,65,17,3.8
+PROD0018,SwadOrganics Basmati Rice 5kg,Grocery,SwadOrganics,64.69,83.39,67,37,3.8
+PROD0019,ElectraPlus Bluetooth Speaker,Electronics,ElectraPlus,3607.16,4356.65,37,18,3.6
+PROD0020,SparkleGem Genuine Leather Wallet,Accessories,SparkleGem,848.38,1412.07,47,32,4.3
+PROD0021,ElectraPlus Fast Charger,Electronics,ElectraPlus,2688.25,3417.07,42,16,4.4
+PROD0022,DermaBliss Herbal Face Wash,Beauty & Personal Care,DermaBliss,279.0,526.17,51,38,4.6
+PROD0023,KitchenPro Pressure Cooker 3L,Home & Kitchen,KitchenPro,605.23,887.63,32,20,3.5
+PROD0024,DesiHarvest Almonds 500g,Grocery,DesiHarvest,285.15,367.02,70,48,4.7
+PROD0025,IndiCore Smartwatch,Electronics,IndiCore,1150.18,1601.97,81,29,4.0
+PROD0026,DronaActive Hydration Bottle,Sports,DronaActive,3209.56,4545.22,43,12,3.6
+PROD0027,LuxeOrganics Sunscreen Gel SPF 50,Beauty & Personal Care,LuxeOrganics,1622.19,2702.93,106,30,3.0
+PROD0028,SutraStyle Casual Hoodie,Fashion,SutraStyle,2170.04,3692.35,60,31,3.9
+PROD0029,VidyaPublishing Modern Indian History,Books,VidyaPublishing,194.43,288.66,54,22,3.7
+PROD0030,StaminaX Running Shoes,Sports,StaminaX,510.68,793.2,26,19,4.6
+PROD0031,IndiCore Smartwatch,Electronics,IndiCore,13328.69,18628.74,52,28,4.2
+PROD0032,FarmPristine Cold Pressed Mustard Oil,Grocery,FarmPristine,326.34,395.85,248,54,4.3
+PROD0033,AyurGlow Sunscreen Gel SPF 50,Beauty & Personal Care,AyurGlow,151.32,218.66,83,24,4.4
+PROD0034,StaminaX Resistance Bands Set,Sports,StaminaX,2996.5,4440.91,35,23,3.9
+PROD0035,VoltMax Power Bank,Electronics,VoltMax,9988.74,11624.84,37,10,3.5
+PROD0036,ChicFab Slim-fit Chinos,Fashion,ChicFab,2708.88,3620.22,106,45,5.0
+PROD0037,OrnoCraft Canvas Laptop Backpack,Accessories,OrnoCraft,205.27,368.85,95,23,4.5
+PROD0038,DesiHarvest Basmati Rice 5kg,Grocery,DesiHarvest,372.92,458.91,61,55,4.3
+PROD0039,GyanKosh Financial Freedom Handbook,Books,GyanKosh,192.81,257.22,101,23,4.4
+PROD0040,NaturalEssence Hair Oil,Beauty & Personal Care,NaturalEssence,1375.87,2100.34,61,23,3.7
+PROD0041,NexAudio Wireless Earbuds,Electronics,NexAudio,5802.3,7827.2,42,13,4.3
+PROD0042,FarmPristine Basmati Rice 5kg,Grocery,FarmPristine,216.62,250.79,113,70,3.3
+PROD0043,LuxeOrganics Herbal Face Wash,Beauty & Personal Care,LuxeOrganics,531.44,881.39,151,34,4.3
+PROD0044,GyanKosh Modern Indian History,Books,GyanKosh,177.79,256.74,100,31,4.0
+PROD0045,GramShree Raw Honey 500g,Grocery,GramShree,645.9,800.53,221,69,4.2
+PROD0046,UrbanDesi Denim Jacket,Fashion,UrbanDesi,1136.27,1775.19,39,18,3.1
+PROD0047,LuxeOrganics Moisturizing Cream,Beauty & Personal Care,LuxeOrganics,1342.13,2261.97,104,23,4.7
+PROD0048,UrbanChic Genuine Leather Wallet,Accessories,UrbanChic,424.58,698.32,29,20,4.5
+PROD0049,LeatherCraft Aviator Sunglasses,Accessories,LeatherCraft,642.18,1137.3,94,35,4.0
+PROD0050,VoltMax Power Bank,Electronics,VoltMax,13618.47,16394.18,76,16,3.5
+PROD0051,PureLiving Pressure Cooker 3L,Home & Kitchen,PureLiving,334.16,433.1,18,10,4.0
+PROD0052,SwadOrganics Organic Green Tea,Grocery,SwadOrganics,97.6,111.08,164,62,4.0
+PROD0053,LeatherCraft Canvas Laptop Backpack,Accessories,LeatherCraft,720.88,1018.48,89,25,4.5
+PROD0054,DermaBliss Moisturizing Cream,Beauty & Personal Care,DermaBliss,255.84,478.54,32,32,4.3
+PROD0055,AyurGlow Vitamin C Serum,Beauty & Personal Care,AyurGlow,241.38,450.77,108,44,3.7
+PROD0056,AyurGlow Moisturizing Cream,Beauty & Personal Care,AyurGlow,179.61,294.26,105,24,4.0
+PROD0057,VogueBharat Polo T-Shirt,Fashion,VogueBharat,1204.23,1817.07,31,16,4.6
+PROD0058,ZephyrGadgets USB-C Hub,Electronics,ZephyrGadgets,983.16,1224.79,48,10,3.6
+PROD0059,StaminaX Resistance Bands Set,Sports,StaminaX,3206.91,4928.28,35,21,4.2
+PROD0060,KalaKriti Polo T-Shirt,Fashion,KalaKriti,317.21,555.17,29,31,3.8
+PROD0061,DesiHarvest Basmati Rice 5kg,Grocery,DesiHarvest,118.93,150.08,143,80,4.2
+PROD0062,LeatherCraft Aviator Sunglasses,Accessories,LeatherCraft,658.42,1181.18,88,28,3.7
+PROD0063,UrbanChic Classic Analog Watch,Accessories,UrbanChic,325.22,556.32,83,21,4.0
+PROD0064,RasoiKing Non-Stick Fry Pan,Home & Kitchen,RasoiKing,464.09,687.39,37,12,5.0
+PROD0065,IndiCore Smartwatch,Electronics,IndiCore,2511.69,3389.64,11,10,4.5
+PROD0066,IndoPrints Vedic Mathematics Guide,Books,IndoPrints,568.77,739.72,51,25,4.5
+PROD0067,GyanKosh Modern Indian History,Books,GyanKosh,139.47,180.04,137,29,4.5
+PROD0068,StaminaX Running Shoes,Sports,StaminaX,1486.01,2282.22,82,26,4.2
+PROD0069,AyurGlow Sunscreen Gel SPF 50,Beauty & Personal Care,AyurGlow,1570.36,2314.56,58,20,4.9
+PROD0070,GyanKosh Financial Freedom Handbook,Books,GyanKosh,364.33,517.52,31,25,3.8
+PROD0071,DermaBliss Vitamin C Serum,Beauty & Personal Care,DermaBliss,329.67,502.32,123,44,4.2
+PROD0072,PureLiving Glass Water Bottle Set,Home & Kitchen,PureLiving,537.19,732.53,76,31,4.4
+PROD0073,VoltMax Fast Charger,Electronics,VoltMax,1022.79,1377.5,57,21,4.7
+PROD0074,SwadOrganics Basmati Rice 5kg,Grocery,SwadOrganics,85.35,109.23,94,33,3.5
+PROD0075,GramShree Organic Green Tea,Grocery,GramShree,63.06,72.8,202,57,4.8
+PROD0076,AyurGlow Moisturizing Cream,Beauty & Personal Care,AyurGlow,230.31,411.61,79,37,4.1
+PROD0077,GyanKosh Data Analytics Essentials,Books,GyanKosh,703.27,1019.83,127,34,4.6
+PROD0078,NaturalEssence Organic Shampoo,Beauty & Personal Care,NaturalEssence,1348.91,2461.69,40,21,4.0
+PROD0079,DermaBliss Organic Shampoo,Beauty & Personal Care,DermaBliss,453.14,822.65,110,36,3.9
+PROD0080,ChicFab Casual Hoodie,Fashion,ChicFab,873.1,1394.71,79,34,3.7
+PROD0081,FarmPristine Cold Pressed Mustard Oil,Grocery,FarmPristine,353.38,422.26,281,74,4.8
+PROD0082,AeroTrack Yoga Mat 6mm,Sports,AeroTrack,804.76,1091.66,81,28,4.2
+PROD0083,SutraStyle Denim Jacket,Fashion,SutraStyle,534.3,958.7,191,44,3.9
+PROD0084,SutraStyle Linen Shirt,Fashion,SutraStyle,672.8,1053.12,55,21,4.5
+PROD0085,FarmPristine Basmati Rice 5kg,Grocery,FarmPristine,621.51,699.06,184,49,4.3
+PROD0086,LeatherCraft Classic Analog Watch,Accessories,LeatherCraft,417.22,701.88,54,37,4.2
+PROD0087,VidyaPublishing Data Analytics Essentials,Books,VidyaPublishing,854.49,1225.64,65,16,5.0
+PROD0088,AgileFit Adjustable Dumbbells,Sports,AgileFit,570.12,744.2,85,30,4.0
+PROD0089,DronaActive Resistance Bands Set,Sports,DronaActive,1992.48,3161.41,108,27,3.9
+PROD0090,DesiHarvest Basmati Rice 5kg,Grocery,DesiHarvest,426.42,492.1,259,71,3.7
+PROD0091,UrbanNest Mixer Grinder 750W,Home & Kitchen,UrbanNest,702.86,973.82,73,17,4.1
+PROD0092,ProGear Yoga Mat 6mm,Sports,ProGear,1722.3,2551.1,25,15,3.4
+PROD0093,IndiCore Smartwatch,Electronics,IndiCore,5315.43,7433.23,36,10,4.1
+PROD0094,DronaActive Resistance Bands Set,Sports,DronaActive,1925.49,2435.49,69,16,4.3
+PROD0095,SutraStyle Linen Shirt,Fashion,SutraStyle,772.9,1326.0,63,16,3.7
+PROD0096,ProGear Adjustable Dumbbells,Sports,ProGear,1079.06,1462.61,26,25,4.1
+PROD0097,GyanKosh Modern Indian History,Books,GyanKosh,613.08,887.14,100,38,4.1
+PROD0098,GramShree Cold Pressed Mustard Oil,Grocery,GramShree,110.78,139.05,160,63,4.4
+PROD0099,Modish Canvas Laptop Backpack,Accessories,Modish,325.63,528.49,44,25,4.6
+PROD0100,UrbanNest Cotton Bedsheet,Home & Kitchen,UrbanNest,1473.81,1980.95,85,22,4.2
+PROD0101,ChicFab Polo T-Shirt,Fashion,ChicFab,545.67,779.92,88,24,4.1
+PROD0102,SteelCraft Glass Water Bottle Set,Home & Kitchen,SteelCraft,1749.52,2379.65,16,12,4.2
+PROD0103,ZephyrGadgets Fast Charger,Electronics,ZephyrGadgets,920.05,1195.55,26,22,3.0
+PROD0104,ProGear Hydration Bottle,Sports,ProGear,962.21,1245.59,96,28,4.2
+PROD0105,AuraTech Power Bank,Electronics,AuraTech,4062.25,5079.53,60,22,3.8
+PROD0106,VidyaPublishing Data Analytics Essentials,Books,VidyaPublishing,246.05,309.76,121,27,4.4
+PROD0107,LuxeOrganics Herbal Face Wash,Beauty & Personal Care,LuxeOrganics,1077.9,1667.83,154,48,4.0
+PROD0108,LuxeOrganics Organic Shampoo,Beauty & Personal Care,LuxeOrganics,973.03,1609.09,128,46,3.7
+PROD0109,ChicFab Cotton Kurta,Fashion,ChicFab,983.84,1713.14,108,23,4.1
+PROD0110,FarmPristine Basmati Rice 5kg,Grocery,FarmPristine,154.42,170.47,140,37,4.4
+PROD0111,DesiHarvest Basmati Rice 5kg,Grocery,DesiHarvest,478.46,540.82,265,64,3.9
+PROD0112,ElectraPlus Wireless Earbuds,Electronics,ElectraPlus,8549.48,10564.71,56,16,4.2
+PROD0113,LeatherCraft Classic Analog Watch,Accessories,LeatherCraft,1447.88,2584.2,64,19,3.5
+PROD0114,UrbanChic Aviator Sunglasses,Accessories,UrbanChic,215.48,307.66,81,29,4.2
+PROD0115,VogueBharat Cotton Kurta,Fashion,VogueBharat,2592.23,4170.35,36,34,3.7
+PROD0116,UrbanNest Non-Stick Fry Pan,Home & Kitchen,UrbanNest,387.86,539.77,75,23,2.9
+PROD0117,NexAudio Fast Charger,Electronics,NexAudio,894.62,1228.1,23,22,4.0
+PROD0118,AeroTrack Badminton Racket Set,Sports,AeroTrack,1242.85,1846.78,40,11,4.3
+PROD0119,DermaBliss Herbal Face Wash,Beauty & Personal Care,DermaBliss,527.17,764.44,61,43,4.8
+PROD0120,OrnoCraft Canvas Laptop Backpack,Accessories,OrnoCraft,1135.01,1681.54,173,39,3.9
+PROD0121,Modish Genuine Leather Wallet,Accessories,Modish,1463.35,2552.18,78,20,4.7
+PROD0122,SteelCraft Glass Water Bottle Set,Home & Kitchen,SteelCraft,789.62,1022.89,115,25,4.4
+PROD0123,LeatherCraft Stainless Steel Bracelet,Accessories,LeatherCraft,465.58,812.94,78,15,4.5
+PROD0124,ChicFab Denim Jacket,Fashion,ChicFab,1282.7,2084.92,89,28,4.3
+PROD0125,ChicFab Cotton Kurta,Fashion,ChicFab,292.62,516.35,122,42,4.6
+PROD0126,AksharGranth Modern Indian History,Books,AksharGranth,133.55,194.42,139,32,4.2
+PROD0127,UrbanDesi Linen Shirt,Fashion,UrbanDesi,2905.45,5294.55,113,35,4.2
+PROD0128,SparkleGem Aviator Sunglasses,Accessories,SparkleGem,2023.27,3124.47,20,19,3.9
+PROD0129,ProGear Badminton Racket Set,Sports,ProGear,2052.4,3058.87,54,20,3.7
+PROD0130,UrbanChic Canvas Laptop Backpack,Accessories,UrbanChic,1012.81,1574.55,114,29,3.9
+PROD0131,ZephyrGadgets Bluetooth Speaker,Electronics,ZephyrGadgets,5389.95,6597.99,11,17,4.2
+PROD0132,NexAudio Neckband,Electronics,NexAudio,1572.41,1873.25,82,29,3.7
+PROD0133,IndoPrints Financial Freedom Handbook,Books,IndoPrints,754.08,942.75,32,29,3.9
+PROD0134,SutraStyle Denim Jacket,Fashion,SutraStyle,495.44,644.89,97,20,4.3
+PROD0135,NaturalEssence Organic Shampoo,Beauty & Personal Care,NaturalEssence,467.17,632.79,201,43,4.3
+PROD0136,DronaActive Running Shoes,Sports,DronaActive,1029.77,1509.86,46,29,3.4
+PROD0137,DermaBliss Organic Shampoo,Beauty & Personal Care,DermaBliss,685.03,1080.72,101,20,4.4
+PROD0138,ChicFab Linen Shirt,Fashion,ChicFab,2366.2,3551.37,61,24,4.7
+PROD0139,SparkleGem Canvas Laptop Backpack,Accessories,SparkleGem,891.47,1229.82,106,39,3.2
+PROD0140,AksharGranth Modern Indian History,Books,AksharGranth,464.95,626.54,42,20,4.1
+PROD0141,HorizonPress Financial Freedom Handbook,Books,HorizonPress,523.91,773.31,67,39,3.2
+PROD0142,SteelCraft Non-Stick Fry Pan,Home & Kitchen,SteelCraft,2296.02,3426.51,100,35,3.2
+PROD0143,HorizonPress Data Analytics Essentials,Books,HorizonPress,872.25,1285.76,111,33,3.8
+PROD0144,AksharGranth Vedic Mathematics Guide,Books,AksharGranth,841.57,1234.24,71,31,3.8
+PROD0145,Modish Classic Analog Watch,Accessories,Modish,1462.12,2011.08,61,21,4.3
+PROD0146,DermaBliss Sunscreen Gel SPF 50,Beauty & Personal Care,DermaBliss,216.5,352.88,47,39,4.6
+PROD0147,ProGear Adjustable Dumbbells,Sports,ProGear,1224.79,1775.25,57,24,4.6
+PROD0148,DermaBliss Organic Shampoo,Beauty & Personal Care,DermaBliss,256.11,368.31,67,46,3.5
+PROD0149,DesiHarvest Cold Pressed Mustard Oil,Grocery,DesiHarvest,431.03,511.59,96,48,3.9
+PROD0150,VoltMax USB-C Hub,Electronics,VoltMax,4162.44,4868.32,44,11,3.7
+PROD0151,VidyaPublishing Mindful Living,Books,VidyaPublishing,197.98,257.47,84,20,3.9
+PROD0152,KalaKriti Denim Jacket,Fashion,KalaKriti,1245.32,1783.37,97,25,4.0
+PROD0153,UrbanDesi Polo T-Shirt,Fashion,UrbanDesi,759.21,1277.25,110,32,3.5
+PROD0154,SparkleGem Aviator Sunglasses,Accessories,SparkleGem,1395.13,2329.07,83,26,4.4
+PROD0155,ChicFab Denim Jacket,Fashion,ChicFab,2042.33,3425.94,36,18,3.7
+PROD0156,KitchenPro Stainless Steel Kadhai,Home & Kitchen,KitchenPro,1852.03,2464.29,39,29,4.3
+PROD0157,SutraStyle Denim Jacket,Fashion,SutraStyle,1364.16,2154.21,82,42,4.5
+PROD0158,DailyPantry Cold Pressed Mustard Oil,Grocery,DailyPantry,783.75,934.05,190,55,3.8
+PROD0159,GramShree Whole Wheat Flour 5kg,Grocery,GramShree,97.69,107.86,81,44,3.2
+PROD0160,LuxeOrganics Herbal Face Wash,Beauty & Personal Care,LuxeOrganics,221.16,371.3,88,40,3.9
+PROD0161,AuraTech Smartwatch,Electronics,AuraTech,2550.04,2933.08,26,11,3.8
+PROD0162,ChicFab Denim Jacket,Fashion,ChicFab,1798.98,3247.79,130,35,3.5
+PROD0163,HorizonPress Mindful Living,Books,HorizonPress,590.27,858.79,128,40,3.9
+PROD0164,IndiCore Fast Charger,Electronics,IndiCore,833.73,1090.94,76,29,3.9
+PROD0165,ZephyrGadgets Wireless Earbuds,Electronics,ZephyrGadgets,11744.82,16389.44,149,30,4.6
+PROD0166,NaturalEssence Organic Shampoo,Beauty & Personal Care,NaturalEssence,1342.22,2146.57,65,31,2.9
+PROD0167,TrendNest Slim-fit Chinos,Fashion,TrendNest,310.25,424.33,84,41,4.6
+PROD0168,KalaKriti Casual Hoodie,Fashion,KalaKriti,496.56,836.84,65,15,3.8
+PROD0169,Modish Canvas Laptop Backpack,Accessories,Modish,436.68,702.0,75,21,4.7
+PROD0170,GrihaComfort Stainless Steel Kadhai,Home & Kitchen,GrihaComfort,2160.41,3219.79,116,25,3.1
+PROD0171,VedaRoots Sunscreen Gel SPF 50,Beauty & Personal Care,VedaRoots,880.48,1277.96,130,41,3.7
+PROD0172,PureLiving Pressure Cooker 3L,Home & Kitchen,PureLiving,561.05,783.46,27,12,4.3
+PROD0173,SutraStyle Denim Jacket,Fashion,SutraStyle,1276.71,1986.78,42,38,3.3
+PROD0174,PureLiving Stainless Steel Kadhai,Home & Kitchen,PureLiving,354.77,456.31,69,30,4.0
+PROD0175,HorizonPress Modern Indian History,Books,HorizonPress,428.04,561.66,206,40,4.3
+PROD0176,AyurGlow Organic Shampoo,Beauty & Personal Care,AyurGlow,694.83,1122.61,104,48,4.3
+PROD0177,LuxeOrganics Hair Oil,Beauty & Personal Care,LuxeOrganics,1189.31,1798.16,60,50,3.9
+PROD0178,UrbanChic Stainless Steel Bracelet,Accessories,UrbanChic,1280.64,2092.85,89,27,4.1
+PROD0179,AuraTech Neckband,Electronics,AuraTech,3215.96,4374.38,43,14,4.0
+PROD0180,KalaKriti Denim Jacket,Fashion,KalaKriti,459.8,637.43,81,26,4.4
+PROD0181,VidyaPublishing Data Analytics Essentials,Books,VidyaPublishing,166.07,235.49,49,15,4.1
+PROD0182,SparkleGem Genuine Leather Wallet,Accessories,SparkleGem,1818.61,2465.9,79,18,4.5
+PROD0183,VedaRoots Organic Shampoo,Beauty & Personal Care,VedaRoots,957.17,1421.68,45,32,3.1
+PROD0184,GramShree Whole Wheat Flour 5kg,Grocery,GramShree,128.24,159.09,106,61,4.5
+PROD0185,StaminaX Resistance Bands Set,Sports,StaminaX,5768.31,7968.58,68,28,4.0
+PROD0186,IndiCore Smartwatch,Electronics,IndiCore,2173.81,2834.41,33,27,4.6
+PROD0187,UrbanChic Stainless Steel Bracelet,Accessories,UrbanChic,2165.97,3195.65,54,21,3.8
+PROD0188,VedaRoots Sunscreen Gel SPF 50,Beauty & Personal Care,VedaRoots,394.74,564.8,53,37,4.8
+PROD0189,IndiCore Smartwatch,Electronics,IndiCore,6287.1,7947.99,41,30,3.4
+PROD0190,KalaKriti Cotton Kurta,Fashion,KalaKriti,260.97,473.66,104,31,4.2
+PROD0191,LeatherCraft Classic Analog Watch,Accessories,LeatherCraft,541.49,874.15,104,30,3.9
+PROD0192,AyurGlow Hair Oil,Beauty & Personal Care,AyurGlow,1230.48,2315.91,92,41,4.1
+PROD0193,AksharGranth Modern Indian History,Books,AksharGranth,449.48,555.53,79,21,4.1
+PROD0194,ProGear Adjustable Dumbbells,Sports,ProGear,491.42,732.77,119,29,4.3
+PROD0195,LeatherCraft Genuine Leather Wallet,Accessories,LeatherCraft,1290.96,1945.84,142,28,3.3
+PROD0196,IndoPrints Financial Freedom Handbook,Books,IndoPrints,354.3,503.09,92,24,3.9
+PROD0197,TrendNest Slim-fit Chinos,Fashion,TrendNest,2316.26,3947.7,48,31,3.6
+PROD0198,GyanKosh Financial Freedom Handbook,Books,GyanKosh,174.39,216.52,48,31,3.0
+PROD0199,FarmPristine Whole Wheat Flour 5kg,Grocery,FarmPristine,407.8,509.53,233,77,3.5
+PROD0200,UrbanChic Aviator Sunglasses,Accessories,UrbanChic,488.6,798.35,86,37,3.7
+PROD0201,UrbanDesi Polo T-Shirt,Fashion,UrbanDesi,254.67,357.98,34,27,4.2
+PROD0202,DailyPantry Almonds 500g,Grocery,DailyPantry,114.99,133.26,366,75,3.5
+PROD0203,SutraStyle Slim-fit Chinos,Fashion,SutraStyle,1783.09,3096.47,123,43,4.3
+PROD0204,UrbanChic Canvas Laptop Backpack,Accessories,UrbanChic,234.38,381.75,66,23,4.2
+PROD0205,IndoPrints Modern Indian History,Books,IndoPrints,204.16,290.91,43,37,3.9
+PROD0206,AgileFit Badminton Racket Set,Sports,AgileFit,3896.78,5405.58,42,15,4.0
+PROD0207,AksharGranth Modern Indian History,Books,AksharGranth,701.65,999.05,49,35,4.0
+PROD0208,SparkleGem Canvas Laptop Backpack,Accessories,SparkleGem,600.58,932.11,17,17,4.8
+PROD0209,NaturalEssence Moisturizing Cream,Beauty & Personal Care,NaturalEssence,1155.82,2020.99,48,24,3.9
+PROD0210,LeatherCraft Canvas Laptop Backpack,Accessories,LeatherCraft,408.8,704.06,160,37,4.0
+PROD0211,PureLiving Pressure Cooker 3L,Home & Kitchen,PureLiving,4905.99,7112.16,64,34,4.2
+PROD0212,VoltMax Smartwatch,Electronics,VoltMax,1351.27,1661.13,61,29,3.4
+PROD0213,VoltMax Smartwatch,Electronics,VoltMax,11240.32,15547.35,66,20,4.9
+PROD0214,AyurGlow Moisturizing Cream,Beauty & Personal Care,AyurGlow,187.24,260.39,51,20,3.1
+PROD0215,TrendNest Polo T-Shirt,Fashion,TrendNest,3386.38,4450.88,138,45,3.7
+PROD0216,KalaKriti Printed Saree,Fashion,KalaKriti,794.48,1375.94,90,20,3.6
+PROD0217,SwadOrganics Cold Pressed Mustard Oil,Grocery,SwadOrganics,60.61,67.94,128,41,4.0
+PROD0218,SutraStyle Linen Shirt,Fashion,SutraStyle,680.16,1017.87,82,19,4.6
+PROD0219,LuxeOrganics Herbal Face Wash,Beauty & Personal Care,LuxeOrganics,368.12,575.99,235,45,4.0
+PROD0220,RasoiKing Cotton Bedsheet,Home & Kitchen,RasoiKing,2094.59,2775.5,96,28,4.6
+PROD0221,IndoPrints Data Analytics Essentials,Books,IndoPrints,308.8,415.78,74,25,4.4
+PROD0222,KalaKriti Cotton Kurta,Fashion,KalaKriti,1527.27,2821.59,62,16,4.3
+PROD0223,DermaBliss Sunscreen Gel SPF 50,Beauty & Personal Care,DermaBliss,357.86,589.84,160,49,4.7
+PROD0224,SutraStyle Casual Hoodie,Fashion,SutraStyle,1063.75,1859.46,77,21,3.8
+PROD0225,ZephyrGadgets Fast Charger,Electronics,ZephyrGadgets,5834.66,7216.52,42,12,3.6
+PROD0226,GyanKosh Modern Indian History,Books,GyanKosh,873.72,1116.27,76,28,4.0
+PROD0227,IndoPrints Vedic Mathematics Guide,Books,IndoPrints,125.3,168.41,82,23,3.5
+PROD0228,VogueBharat Denim Jacket,Fashion,VogueBharat,2471.29,4107.19,26,20,4.2
+PROD0229,ZephyrGadgets USB-C Hub,Electronics,ZephyrGadgets,897.82,1162.51,80,21,4.2
+PROD0230,ProGear Adjustable Dumbbells,Sports,ProGear,2193.28,3219.67,45,22,3.9
+PROD0231,GramShree Organic Green Tea,Grocery,GramShree,334.05,418.32,219,45,4.8
+PROD0232,AksharGranth Mindful Living,Books,AksharGranth,213.43,269.97,102,29,3.2
+PROD0233,VedaRoots Organic Shampoo,Beauty & Personal Care,VedaRoots,370.18,528.18,32,26,3.9
+PROD0234,SutraStyle Slim-fit Chinos,Fashion,SutraStyle,678.49,1124.11,23,16,3.7
+PROD0235,ElectraPlus Power Bank,Electronics,ElectraPlus,1156.28,1533.36,22,19,4.5
+PROD0236,ProGear Running Shoes,Sports,ProGear,1394.38,2118.65,42,19,4.1
+PROD0237,OrnoCraft Canvas Laptop Backpack,Accessories,OrnoCraft,280.84,468.68,37,19,3.5
+PROD0238,AuraTech Neckband,Electronics,AuraTech,935.72,1141.39,32,11,4.4
+PROD0239,GrihaComfort Glass Water Bottle Set,Home & Kitchen,GrihaComfort,300.28,434.6,67,20,4.0
+PROD0240,DermaBliss Moisturizing Cream,Beauty & Personal Care,DermaBliss,897.91,1273.14,89,48,4.0
+PROD0241,TrendNest Linen Shirt,Fashion,TrendNest,395.1,710.91,39,15,4.1
+PROD0242,AgileFit Resistance Bands Set,Sports,AgileFit,801.88,1212.77,19,11,4.3
+PROD0243,DesiHarvest Organic Green Tea,Grocery,DesiHarvest,466.27,516.0,66,51,3.8
+PROD0244,KitchenPro Stainless Steel Kadhai,Home & Kitchen,KitchenPro,1110.8,1524.59,35,12,3.6
+PROD0245,VedaRoots Moisturizing Cream,Beauty & Personal Care,VedaRoots,419.75,782.57,87,22,3.7
+PROD0246,KitchenPro Glass Water Bottle Set,Home & Kitchen,KitchenPro,1328.46,2044.86,96,20,4.3
+PROD0247,NaturalEssence Herbal Face Wash,Beauty & Personal Care,NaturalEssence,857.14,1506.74,52,42,5.0
+PROD0248,GramShree Whole Wheat Flour 5kg,Grocery,GramShree,480.08,577.82,132,70,4.0
+PROD0249,VogueBharat Cotton Kurta,Fashion,VogueBharat,2347.4,4125.46,32,15,4.6
+PROD0250,StaminaX Badminton Racket Set,Sports,StaminaX,798.06,1125.77,52,17,4.3
+PROD0251,GrihaComfort Pressure Cooker 3L,Home & Kitchen,GrihaComfort,2425.52,3348.32,25,15,4.6
+PROD0252,Modish Genuine Leather Wallet,Accessories,Modish,1485.39,2431.86,36,17,4.0
+PROD0253,LuxeOrganics Sunscreen Gel SPF 50,Beauty & Personal Care,LuxeOrganics,632.77,948.15,46,20,4.3
+PROD0254,IndoPrints Mindful Living,Books,IndoPrints,686.65,1008.86,85,34,4.1
+PROD0255,KalaKriti Denim Jacket,Fashion,KalaKriti,932.12,1612.7,67,21,4.0
+PROD0256,AeroTrack Adjustable Dumbbells,Sports,AeroTrack,3602.37,5695.66,78,19,3.8
+PROD0257,HorizonPress Mindful Living,Books,HorizonPress,141.93,176.43,74,34,3.7
+PROD0258,OrnoCraft Classic Analog Watch,Accessories,OrnoCraft,1073.97,1650.73,27,29,4.6
+PROD0259,UrbanChic Canvas Laptop Backpack,Accessories,UrbanChic,226.67,352.38,71,37,4.1
+PROD0260,GrihaComfort Glass Water Bottle Set,Home & Kitchen,GrihaComfort,873.04,1266.33,48,31,4.4
+PROD0261,VogueBharat Linen Shirt,Fashion,VogueBharat,1073.61,1761.48,39,21,3.6
+PROD0262,PureLiving Cotton Bedsheet,Home & Kitchen,PureLiving,2806.02,3513.01,110,30,4.4
+PROD0263,LeatherCraft Genuine Leather Wallet,Accessories,LeatherCraft,488.29,814.51,32,22,3.9
+PROD0264,SutraStyle Printed Saree,Fashion,SutraStyle,1378.2,2413.2,77,25,4.9
+PROD0265,KalaKriti Denim Jacket,Fashion,KalaKriti,620.68,993.82,54,18,4.1
+PROD0266,SwadOrganics Organic Green Tea,Grocery,SwadOrganics,68.3,76.15,163,34,3.4
+PROD0267,FarmPristine Whole Wheat Flour 5kg,Grocery,FarmPristine,108.08,131.37,155,30,3.3
+PROD0268,DesiHarvest Basmati Rice 5kg,Grocery,DesiHarvest,64.35,79.18,163,76,4.3
+PROD0269,NexAudio Fast Charger,Electronics,NexAudio,1538.07,2075.62,83,20,4.2
+PROD0270,VoltMax Fast Charger,Electronics,VoltMax,3236.84,3961.38,53,18,4.2
+PROD0271,LuxeOrganics Moisturizing Cream,Beauty & Personal Care,LuxeOrganics,1403.34,2268.78,91,31,4.8
+PROD0272,NaturalEssence Herbal Face Wash,Beauty & Personal Care,NaturalEssence,838.98,1280.31,36,21,4.7
+PROD0273,KalaKriti Linen Shirt,Fashion,KalaKriti,2733.54,3896.04,122,27,4.2
+PROD0274,KitchenPro Non-Stick Fry Pan,Home & Kitchen,KitchenPro,1214.18,1716.31,55,30,4.0
+PROD0275,VidyaPublishing Data Analytics Essentials,Books,VidyaPublishing,128.63,187.57,39,27,4.6
+PROD0276,AgileFit Adjustable Dumbbells,Sports,AgileFit,4863.79,6601.66,63,22,4.0
+PROD0277,ChicFab Slim-fit Chinos,Fashion,ChicFab,1284.4,2085.54,93,22,4.5
+PROD0278,ZephyrGadgets USB-C Hub,Electronics,ZephyrGadgets,4331.35,5952.15,54,26,4.3
+PROD0279,HorizonPress Financial Freedom Handbook,Books,HorizonPress,233.67,318.65,49,20,4.8
+PROD0280,TrendNest Casual Hoodie,Fashion,TrendNest,304.63,411.71,93,21,4.0
+PROD0281,TrendNest Linen Shirt,Fashion,TrendNest,318.4,449.8,66,40,4.5
+PROD0282,UrbanNest Cotton Bedsheet,Home & Kitchen,UrbanNest,684.15,908.7,101,25,4.3
+PROD0283,IndoPrints Mindful Living,Books,IndoPrints,183.39,258.83,63,39,3.4
+PROD0284,GyanKosh Financial Freedom Handbook,Books,GyanKosh,202.79,286.27,63,40,4.0
+PROD0285,ZephyrGadgets USB-C Hub,Electronics,ZephyrGadgets,1106.49,1283.26,17,11,3.8
+PROD0286,LeatherCraft Classic Analog Watch,Accessories,LeatherCraft,606.75,906.05,117,36,3.8
+PROD0287,UrbanChic Canvas Laptop Backpack,Accessories,UrbanChic,648.46,1064.84,69,33,4.1
+PROD0288,UrbanChic Canvas Laptop Backpack,Accessories,UrbanChic,1076.67,1517.73,156,38,4.6
+PROD0289,IndiCore Power Bank,Electronics,IndiCore,8918.79,11738.48,66,17,4.3
+PROD0290,RasoiKing Stainless Steel Kadhai,Home & Kitchen,RasoiKing,2641.09,3790.16,38,33,4.0
+PROD0291,LeatherCraft Classic Analog Watch,Accessories,LeatherCraft,782.73,1248.98,88,29,5.0
+PROD0292,SwadOrganics Basmati Rice 5kg,Grocery,SwadOrganics,427.8,488.73,42,41,4.2
+PROD0293,DesiHarvest Cold Pressed Mustard Oil,Grocery,DesiHarvest,71.68,81.82,247,78,4.7
+PROD0294,HorizonPress Modern Indian History,Books,HorizonPress,874.65,1260.51,42,17,4.0
+PROD0295,DesiHarvest Raw Honey 500g,Grocery,DesiHarvest,595.62,755.3,189,40,3.9
+PROD0296,LuxeOrganics Herbal Face Wash,Beauty & Personal Care,LuxeOrganics,686.84,1227.31,96,21,5.0
+PROD0297,VoltMax Neckband,Electronics,VoltMax,2848.84,3391.64,31,29,4.3
+PROD0298,SutraStyle Slim-fit Chinos,Fashion,SutraStyle,2253.18,3254.18,125,34,3.5
+PROD0299,Modish Classic Analog Watch,Accessories,Modish,218.89,300.44,49,16,3.9
+PROD0300,UrbanChic Genuine Leather Wallet,Accessories,UrbanChic,1065.48,1583.29,76,22,3.7
+PROD0301,VedaRoots Sunscreen Gel SPF 50,Beauty & Personal Care,VedaRoots,477.65,827.2,107,27,4.6
+PROD0302,LuxeOrganics Vitamin C Serum,Beauty & Personal Care,LuxeOrganics,158.54,253.73,105,40,4.1
+PROD0303,AyurGlow Moisturizing Cream,Beauty & Personal Care,AyurGlow,269.82,420.68,65,38,3.1
+PROD0304,IndoPrints Data Analytics Essentials,Books,IndoPrints,133.8,191.59,48,25,4.0
+PROD0305,UrbanChic Aviator Sunglasses,Accessories,UrbanChic,241.76,420.57,103,36,4.4
+PROD0306,IndiCore Wireless Earbuds,Electronics,IndiCore,2931.88,3587.99,34,10,4.6
+PROD0307,ElectraPlus Smartwatch,Electronics,ElectraPlus,11948.43,15850.31,32,21,3.3
+PROD0308,SwadOrganics Almonds 500g,Grocery,SwadOrganics,108.29,120.27,233,75,4.1
+PROD0309,StaminaX Hydration Bottle,Sports,StaminaX,595.75,803.76,27,21,4.2
+PROD0310,AeroTrack Adjustable Dumbbells,Sports,AeroTrack,3341.73,4300.53,40,29,4.0
+PROD0311,GramShree Raw Honey 500g,Grocery,GramShree,117.4,130.79,156,70,3.9
+PROD0312,KalaKriti Denim Jacket,Fashion,KalaKriti,1874.4,2992.67,99,30,4.1
+PROD0313,FarmPristine Almonds 500g,Grocery,FarmPristine,85.49,94.57,132,79,4.1
+PROD0314,AyurGlow Hair Oil,Beauty & Personal Care,AyurGlow,1334.74,2406.44,136,47,3.9
+PROD0315,GyanKosh Modern Indian History,Books,GyanKosh,136.76,195.8,59,31,4.7
+PROD0316,VedaRoots Organic Shampoo,Beauty & Personal Care,VedaRoots,710.78,1235.95,159,33,4.1
+PROD0317,IndoPrints Modern Indian History,Books,IndoPrints,278.2,361.02,33,21,3.8
+PROD0318,DronaActive Badminton Racket Set,Sports,DronaActive,542.86,725.2,73,22,4.1
+PROD0319,VedaRoots Organic Shampoo,Beauty & Personal Care,VedaRoots,369.08,561.57,33,20,4.1
+PROD0320,Modish Classic Analog Watch,Accessories,Modish,508.93,799.25,104,22,4.2
+PROD0321,UrbanDesi Casual Hoodie,Fashion,UrbanDesi,340.59,524.44,48,36,4.3
+PROD0322,TrendNest Printed Saree,Fashion,TrendNest,1115.16,1991.1,36,27,3.5
+PROD0323,PureLiving Pressure Cooker 3L,Home & Kitchen,PureLiving,1293.61,1939.52,127,34,4.6
+PROD0324,VidyaPublishing Financial Freedom Handbook,Books,VidyaPublishing,256.12,360.0,51,24,4.1
+PROD0325,UrbanDesi Cotton Kurta,Fashion,UrbanDesi,550.14,784.94,53,35,3.9
+PROD0326,GrihaComfort Glass Water Bottle Set,Home & Kitchen,GrihaComfort,1746.34,2670.76,42,23,4.1
+PROD0327,ProGear Badminton Racket Set,Sports,ProGear,432.75,549.73,32,12,4.5
+PROD0328,AksharGranth Data Analytics Essentials,Books,AksharGranth,121.7,157.22,73,26,4.2
+PROD0329,ZephyrGadgets Fast Charger,Electronics,ZephyrGadgets,11874.46,15938.76,35,15,3.8
+PROD0330,SteelCraft Stainless Steel Kadhai,Home & Kitchen,SteelCraft,1945.08,2856.69,137,33,3.4
+PROD0331,KitchenPro Cotton Bedsheet,Home & Kitchen,KitchenPro,2529.37,3807.05,24,10,4.5
+PROD0332,VoltMax Bluetooth Speaker,Electronics,VoltMax,1133.13,1538.13,62,24,3.9
+PROD0333,UrbanChic Classic Analog Watch,Accessories,UrbanChic,1270.19,2208.54,47,15,4.8
+PROD0334,TrendNest Slim-fit Chinos,Fashion,TrendNest,259.01,345.13,90,35,4.0
+PROD0335,StaminaX Hydration Bottle,Sports,StaminaX,1696.13,2177.89,62,22,4.3
+PROD0336,RasoiKing Cotton Bedsheet,Home & Kitchen,RasoiKing,1259.33,1582.39,70,35,3.6
+PROD0337,OrnoCraft Canvas Laptop Backpack,Accessories,OrnoCraft,255.4,375.59,33,19,4.3
+PROD0338,VedaRoots Moisturizing Cream,Beauty & Personal Care,VedaRoots,910.42,1694.49,62,41,3.9
+PROD0339,VogueBharat Denim Jacket,Fashion,VogueBharat,1091.52,1672.13,30,24,4.4
+PROD0340,AgileFit Running Shoes,Sports,AgileFit,2311.22,3188.24,18,13,4.2
+PROD0341,IndoPrints Modern Indian History,Books,IndoPrints,258.58,386.74,36,16,4.4
+PROD0342,IndiCore Fast Charger,Electronics,IndiCore,11700.61,14210.06,46,11,4.2
+PROD0343,LuxeOrganics Herbal Face Wash,Beauty & Personal Care,LuxeOrganics,1607.77,2935.27,52,27,4.1
+PROD0344,DesiHarvest Cold Pressed Mustard Oil,Grocery,DesiHarvest,192.71,247.51,320,76,4.6
+PROD0345,VidyaPublishing Data Analytics Essentials,Books,VidyaPublishing,427.87,576.65,122,40,3.2
+PROD0346,PureLiving Pressure Cooker 3L,Home & Kitchen,PureLiving,3823.84,5377.96,85,25,3.9
+PROD0347,IndoPrints Modern Indian History,Books,IndoPrints,552.02,820.16,91,30,4.7
+PROD0348,LeatherCraft Canvas Laptop Backpack,Accessories,LeatherCraft,703.89,1094.46,78,28,4.2
+PROD0349,ElectraPlus Power Bank,Electronics,ElectraPlus,2327.96,2866.47,70,28,3.2
+PROD0350,VedaRoots Moisturizing Cream,Beauty & Personal Care,VedaRoots,782.62,1299.98,46,21,4.1
+PROD0351,SteelCraft Cotton Bedsheet,Home & Kitchen,SteelCraft,309.8,449.84,101,29,4.5
+PROD0352,VidyaPublishing Mindful Living,Books,VidyaPublishing,448.15,625.87,86,37,4.3
+PROD0353,ProGear Hydration Bottle,Sports,ProGear,5855.64,8940.44,43,10,3.8
+PROD0354,AeroTrack Yoga Mat 6mm,Sports,AeroTrack,585.81,764.65,35,21,3.5
+PROD0355,IndiCore Neckband,Electronics,IndiCore,7121.18,8372.73,65,29,4.6
+PROD0356,AgileFit Badminton Racket Set,Sports,AgileFit,3388.21,5151.04,86,29,3.7
+PROD0357,NaturalEssence Sunscreen Gel SPF 50,Beauty & Personal Care,NaturalEssence,512.21,788.07,61,29,4.5
+PROD0358,SparkleGem Stainless Steel Bracelet,Accessories,SparkleGem,1733.94,2543.99,115,28,3.8
+PROD0359,LeatherCraft Genuine Leather Wallet,Accessories,LeatherCraft,510.03,893.79,57,22,4.3
+PROD0360,LuxeOrganics Sunscreen Gel SPF 50,Beauty & Personal Care,LuxeOrganics,441.14,649.08,109,43,4.3
+PROD0361,KitchenPro Cotton Bedsheet,Home & Kitchen,KitchenPro,1035.67,1380.53,69,16,3.5
+PROD0362,DronaActive Resistance Bands Set,Sports,DronaActive,934.27,1403.0,54,23,4.2
+PROD0363,KitchenPro Glass Water Bottle Set,Home & Kitchen,KitchenPro,2061.7,2931.49,123,30,4.0
+PROD0364,FarmPristine Cold Pressed Mustard Oil,Grocery,FarmPristine,183.69,219.87,148,73,4.5
+PROD0365,IndiCore Wireless Earbuds,Electronics,IndiCore,7203.68,8759.78,65,19,4.2
+PROD0366,ElectraPlus USB-C Hub,Electronics,ElectraPlus,12736.15,17827.18,124,28,4.2
+PROD0367,GyanKosh Mindful Living,Books,GyanKosh,285.78,365.82,61,34,4.7
+PROD0368,ProGear Badminton Racket Set,Sports,ProGear,2526.44,3704.13,79,20,3.9
+PROD0369,KitchenPro Glass Water Bottle Set,Home & Kitchen,KitchenPro,362.91,485.51,143,29,4.3
+PROD0370,LeatherCraft Canvas Laptop Backpack,Accessories,LeatherCraft,1600.69,2676.29,29,15,4.4
+PROD0371,AeroTrack Hydration Bottle,Sports,AeroTrack,1648.0,2484.28,61,13,4.4
+PROD0372,SparkleGem Classic Analog Watch,Accessories,SparkleGem,282.46,402.67,44,15,4.1
+PROD0373,AyurGlow Organic Shampoo,Beauty & Personal Care,AyurGlow,293.6,534.36,184,40,4.4
+PROD0374,VoltMax Power Bank,Electronics,VoltMax,2126.45,2657.08,48,13,3.7
+PROD0375,OrnoCraft Aviator Sunglasses,Accessories,OrnoCraft,2111.53,3205.55,118,30,4.0
+PROD0376,ZephyrGadgets Wireless Earbuds,Electronics,ZephyrGadgets,6126.19,8353.88,78,27,3.9
+PROD0377,GramShree Whole Wheat Flour 5kg,Grocery,GramShree,233.37,268.07,57,35,3.8
+PROD0378,GramShree Organic Green Tea,Grocery,GramShree,73.57,84.23,75,66,4.1
+PROD0379,SparkleGem Canvas Laptop Backpack,Accessories,SparkleGem,2140.75,3335.97,36,24,4.0
+PROD0380,HorizonPress Vedic Mathematics Guide,Books,HorizonPress,476.94,602.57,81,35,3.9
+PROD0381,OrnoCraft Canvas Laptop Backpack,Accessories,OrnoCraft,634.48,1056.5,58,21,4.5
+PROD0382,IndoPrints Data Analytics Essentials,Books,IndoPrints,522.21,779.16,149,30,4.0
+PROD0383,VogueBharat Denim Jacket,Fashion,VogueBharat,683.48,1032.23,62,20,4.1
+PROD0384,PureLiving Non-Stick Fry Pan,Home & Kitchen,PureLiving,390.68,574.98,66,29,3.8
+PROD0385,ZephyrGadgets Bluetooth Speaker,Electronics,ZephyrGadgets,6831.2,8496.42,31,16,4.4
+PROD0386,VedaRoots Herbal Face Wash,Beauty & Personal Care,VedaRoots,154.31,274.78,73,22,3.9
+PROD0387,DermaBliss Hair Oil,Beauty & Personal Care,DermaBliss,267.6,425.74,31,21,3.6
+PROD0388,NexAudio Fast Charger,Electronics,NexAudio,8594.45,10523.77,24,23,4.0
+PROD0389,VedaRoots Organic Shampoo,Beauty & Personal Care,VedaRoots,876.31,1562.98,142,39,4.1
+PROD0390,KalaKriti Printed Saree,Fashion,KalaKriti,859.46,1587.98,86,33,3.4
+PROD0391,AyurGlow Organic Shampoo,Beauty & Personal Care,AyurGlow,539.6,855.72,106,48,4.0
+PROD0392,DesiHarvest Whole Wheat Flour 5kg,Grocery,DesiHarvest,613.53,683.58,116,72,4.3
+PROD0393,FarmPristine Almonds 500g,Grocery,FarmPristine,378.58,422.9,217,51,4.2
+PROD0394,ElectraPlus USB-C Hub,Electronics,ElectraPlus,4250.42,5650.45,58,23,3.5
+PROD0395,AeroTrack Yoga Mat 6mm,Sports,AeroTrack,1215.71,1732.81,52,18,4.3
+PROD0396,VedaRoots Hair Oil,Beauty & Personal Care,VedaRoots,845.83,1433.08,67,21,3.5
+PROD0397,StaminaX Badminton Racket Set,Sports,StaminaX,1277.44,2006.04,125,30,3.8
+PROD0398,AyurGlow Vitamin C Serum,Beauty & Personal Care,AyurGlow,473.87,691.98,171,48,5.0
+PROD0399,ZephyrGadgets Power Bank,Electronics,ZephyrGadgets,9860.82,11822.55,45,18,4.2
+PROD0400,VedaRoots Hair Oil,Beauty & Personal Care,VedaRoots,897.37,1225.05,84,35,2.7
+PROD0401,NaturalEssence Sunscreen Gel SPF 50,Beauty & Personal Care,NaturalEssence,1404.35,2406.43,69,47,4.9
+PROD0402,AksharGranth Data Analytics Essentials,Books,AksharGranth,430.74,530.55,93,34,4.1
+PROD0403,VidyaPublishing Modern Indian History,Books,VidyaPublishing,198.74,258.97,13,15,4.0
+PROD0404,TrendNest Linen Shirt,Fashion,TrendNest,1066.99,1633.26,121,31,3.2
+PROD0405,FarmPristine Basmati Rice 5kg,Grocery,FarmPristine,134.65,149.93,67,44,4.4
+PROD0406,NexAudio Fast Charger,Electronics,NexAudio,3610.39,4828.72,66,16,3.5
+PROD0407,NexAudio Fast Charger,Electronics,NexAudio,8859.91,12367.27,121,30,4.5
+PROD0408,VogueBharat Denim Jacket,Fashion,VogueBharat,684.76,1208.53,31,29,4.1
+PROD0409,DronaActive Resistance Bands Set,Sports,DronaActive,1043.79,1439.11,133,27,4.0
+PROD0410,LuxeOrganics Organic Shampoo,Beauty & Personal Care,LuxeOrganics,607.63,1023.0,154,43,4.2
+PROD0411,VidyaPublishing Modern Indian History,Books,VidyaPublishing,184.64,276.56,100,24,4.7
+PROD0412,SparkleGem Genuine Leather Wallet,Accessories,SparkleGem,1388.94,2189.79,77,18,3.9
+PROD0413,LuxeOrganics Herbal Face Wash,Beauty & Personal Care,LuxeOrganics,561.59,1042.99,32,23,3.5
+PROD0414,OrnoCraft Genuine Leather Wallet,Accessories,OrnoCraft,197.56,269.85,128,38,4.1
+PROD0415,IndiCore Fast Charger,Electronics,IndiCore,1189.97,1499.3,39,15,3.5
+PROD0416,NaturalEssence Organic Shampoo,Beauty & Personal Care,NaturalEssence,784.8,1359.45,86,32,3.8
+PROD0417,VedaRoots Herbal Face Wash,Beauty & Personal Care,VedaRoots,1750.3,2864.7,113,31,4.0
+PROD0418,KitchenPro Stainless Steel Kadhai,Home & Kitchen,KitchenPro,451.8,656.51,140,26,4.2
+PROD0419,UrbanDesi Printed Saree,Fashion,UrbanDesi,402.39,567.4,69,24,3.5
+PROD0420,SparkleGem Aviator Sunglasses,Accessories,SparkleGem,967.95,1452.78,80,21,3.6
+PROD0421,DailyPantry Raw Honey 500g,Grocery,DailyPantry,515.85,660.19,183,47,4.3
+PROD0422,AyurGlow Herbal Face Wash,Beauty & Personal Care,AyurGlow,248.84,393.96,104,31,4.4
+PROD0423,OrnoCraft Canvas Laptop Backpack,Accessories,OrnoCraft,648.97,900.32,74,23,4.8
+PROD0424,DronaActive Resistance Bands Set,Sports,DronaActive,5324.61,7205.15,41,17,4.0
+PROD0425,GyanKosh Mindful Living,Books,GyanKosh,405.86,604.53,44,25,4.3
+PROD0426,ElectraPlus Fast Charger,Electronics,ElectraPlus,8875.99,11647.39,58,27,5.0
+PROD0427,UrbanNest Stainless Steel Kadhai,Home & Kitchen,UrbanNest,3159.36,4155.79,122,35,3.9
+PROD0428,StaminaX Running Shoes,Sports,StaminaX,1622.6,2320.67,113,27,4.0
+PROD0429,IndoPrints Financial Freedom Handbook,Books,IndoPrints,285.4,417.43,71,22,4.7
+PROD0430,HorizonPress Vedic Mathematics Guide,Books,HorizonPress,550.07,789.49,38,19,4.5
+PROD0431,DermaBliss Hair Oil,Beauty & Personal Care,DermaBliss,1061.93,1647.71,30,30,3.9
+PROD0432,DermaBliss Vitamin C Serum,Beauty & Personal Care,DermaBliss,368.89,572.89,117,35,4.4
+PROD0433,HorizonPress Mindful Living,Books,HorizonPress,171.93,257.11,52,15,3.8
+PROD0434,SparkleGem Aviator Sunglasses,Accessories,SparkleGem,765.79,1078.09,58,31,4.3
+PROD0435,KalaKriti Printed Saree,Fashion,KalaKriti,907.84,1380.71,167,39,4.3
+PROD0436,VedaRoots Vitamin C Serum,Beauty & Personal Care,VedaRoots,213.81,349.3,80,46,4.2
+PROD0437,LeatherCraft Classic Analog Watch,Accessories,LeatherCraft,249.78,370.95,63,19,4.6
+PROD0438,ProGear Running Shoes,Sports,ProGear,3929.18,5538.34,82,16,4.8
+PROD0439,ProGear Running Shoes,Sports,ProGear,2327.23,3540.38,85,30,4.8
+PROD0440,VogueBharat Denim Jacket,Fashion,VogueBharat,1568.68,2239.76,81,36,3.8
+PROD0441,Modish Aviator Sunglasses,Accessories,Modish,238.69,397.38,48,18,3.7
+PROD0442,IndiCore Fast Charger,Electronics,IndiCore,13297.57,16550.12,39,10,4.3
+PROD0443,KalaKriti Cotton Kurta,Fashion,KalaKriti,1388.33,2091.76,210,39,3.8
+PROD0444,AyurGlow Herbal Face Wash,Beauty & Personal Care,AyurGlow,244.56,456.72,110,22,5.0
+PROD0445,NaturalEssence Organic Shampoo,Beauty & Personal Care,NaturalEssence,1798.41,2450.88,76,20,3.5
+PROD0446,StaminaX Hydration Bottle,Sports,StaminaX,487.73,697.19,59,19,3.6
+PROD0447,GyanKosh Mindful Living,Books,GyanKosh,521.51,677.73,44,15,3.9
+PROD0448,NexAudio Wireless Earbuds,Electronics,NexAudio,1237.11,1448.88,52,26,3.9
+PROD0449,DesiHarvest Whole Wheat Flour 5kg,Grocery,DesiHarvest,729.95,895.68,155,31,3.5
+PROD0450,DailyPantry Cold Pressed Mustard Oil,Grocery,DailyPantry,633.99,726.22,219,59,3.9
+PROD0451,VogueBharat Slim-fit Chinos,Fashion,VogueBharat,808.19,1422.4,101,29,3.7
+PROD0452,SteelCraft Pressure Cooker 3L,Home & Kitchen,SteelCraft,4220.47,5758.57,119,33,3.8
+PROD0453,VoltMax Bluetooth Speaker,Electronics,VoltMax,2998.51,3970.72,28,12,3.4
+PROD0454,DesiHarvest Cold Pressed Mustard Oil,Grocery,DesiHarvest,81.29,91.61,61,59,3.6
+PROD0455,FarmPristine Raw Honey 500g,Grocery,FarmPristine,67.22,80.92,233,72,3.7
+PROD0456,AksharGranth Financial Freedom Handbook,Books,AksharGranth,606.28,749.34,56,15,4.5
+PROD0457,DesiHarvest Cold Pressed Mustard Oil,Grocery,DesiHarvest,174.69,221.22,197,39,3.9
+PROD0458,VogueBharat Polo T-Shirt,Fashion,VogueBharat,2113.97,3166.4,107,36,4.5
+PROD0459,ProGear Badminton Racket Set,Sports,ProGear,1307.48,1983.31,64,19,4.1
+PROD0460,NaturalEssence Vitamin C Serum,Beauty & Personal Care,NaturalEssence,339.71,536.24,31,23,3.4
+PROD0461,OrnoCraft Genuine Leather Wallet,Accessories,OrnoCraft,295.21,524.04,40,23,3.9
+PROD0462,ChicFab Polo T-Shirt,Fashion,ChicFab,713.66,956.25,115,36,4.5
+PROD0463,AeroTrack Yoga Mat 6mm,Sports,AeroTrack,2484.41,3304.05,33,12,3.9
+PROD0464,SutraStyle Slim-fit Chinos,Fashion,SutraStyle,1066.83,1538.41,66,22,4.2
+PROD0465,KalaKriti Slim-fit Chinos,Fashion,KalaKriti,998.28,1700.28,33,27,4.4
+PROD0466,GrihaComfort Mixer Grinder 750W,Home & Kitchen,GrihaComfort,534.7,806.54,93,20,4.2
+PROD0467,SutraStyle Polo T-Shirt,Fashion,SutraStyle,2438.43,3746.53,147,45,3.8
+PROD0468,SwadOrganics Cold Pressed Mustard Oil,Grocery,SwadOrganics,69.47,87.43,225,73,4.2
+PROD0469,UrbanChic Canvas Laptop Backpack,Accessories,UrbanChic,389.93,528.52,88,25,4.5
+PROD0470,NaturalEssence Hair Oil,Beauty & Personal Care,NaturalEssence,867.69,1314.39,55,27,4.7
+PROD0471,LeatherCraft Aviator Sunglasses,Accessories,LeatherCraft,645.82,1020.27,63,17,4.6
+PROD0472,LuxeOrganics Vitamin C Serum,Beauty & Personal Care,LuxeOrganics,1294.19,2245.45,107,37,4.0
+PROD0473,KitchenPro Non-Stick Fry Pan,Home & Kitchen,KitchenPro,2377.46,3127.72,98,24,4.3
+PROD0474,ZephyrGadgets Bluetooth Speaker,Electronics,ZephyrGadgets,13089.84,16023.33,71,17,4.5
+PROD0475,GramShree Whole Wheat Flour 5kg,Grocery,GramShree,503.79,578.23,68,62,3.8
+PROD0476,AksharGranth Modern Indian History,Books,AksharGranth,193.09,263.85,94,21,4.3
+PROD0477,ChicFab Linen Shirt,Fashion,ChicFab,715.67,994.24,184,41,4.8
+PROD0478,UrbanNest Cotton Bedsheet,Home & Kitchen,UrbanNest,2897.44,4463.19,44,21,4.0
+PROD0479,ProGear Adjustable Dumbbells,Sports,ProGear,1555.16,2022.8,71,27,3.9
+PROD0480,DailyPantry Organic Green Tea,Grocery,DailyPantry,318.05,403.72,317,66,3.6
+PROD0481,AksharGranth Mindful Living,Books,AksharGranth,591.17,846.19,33,26,3.6
+PROD0482,ZephyrGadgets Smartwatch,Electronics,ZephyrGadgets,1155.18,1496.34,39,25,4.1
+PROD0483,GyanKosh Data Analytics Essentials,Books,GyanKosh,263.93,371.2,69,34,4.8
+PROD0484,GramShree Organic Green Tea,Grocery,GramShree,371.96,412.92,92,37,4.0
+PROD0485,GramShree Organic Green Tea,Grocery,GramShree,246.33,293.81,58,35,3.8
+PROD0486,DesiHarvest Almonds 500g,Grocery,DesiHarvest,299.29,360.75,66,65,4.4
+PROD0487,AuraTech USB-C Hub,Electronics,AuraTech,8634.57,11846.55,89,28,4.1
+PROD0488,HorizonPress Mindful Living,Books,HorizonPress,399.85,592.9,40,16,4.0
+PROD0489,RasoiKing Non-Stick Fry Pan,Home & Kitchen,RasoiKing,688.98,1026.77,63,31,3.4
+PROD0490,StaminaX Badminton Racket Set,Sports,StaminaX,4204.38,6433.02,48,10,3.9
+PROD0491,AksharGranth Financial Freedom Handbook,Books,AksharGranth,438.49,548.26,97,24,3.9
+PROD0492,AuraTech Power Bank,Electronics,AuraTech,5226.44,6753.01,36,16,4.0
+PROD0493,HorizonPress Modern Indian History,Books,HorizonPress,746.46,914.77,60,20,4.5
+PROD0494,VogueBharat Linen Shirt,Fashion,VogueBharat,636.74,1128.7,178,45,4.1
+PROD0495,HorizonPress Modern Indian History,Books,HorizonPress,335.96,487.04,66,33,4.2
+PROD0496,AeroTrack Resistance Bands Set,Sports,AeroTrack,768.66,1048.95,59,22,4.6
+PROD0497,AksharGranth Modern Indian History,Books,AksharGranth,198.38,285.29,73,25,4.0
+PROD0498,AgileFit Badminton Racket Set,Sports,AgileFit,3841.7,5895.12,22,11,3.6
+PROD0499,FarmPristine Raw Honey 500g,Grocery,FarmPristine,72.32,87.4,163,53,3.8
+PROD0500,SparkleGem Stainless Steel Bracelet,Accessories,SparkleGem,1038.61,1725.01,78,25,4.5

@@ -1,0 +1,117 @@
+{
+  "7": {
+    "windows": [
+      35
+    ],
+    "intercept": 13.498958703903211,
+    "weights": {
+      "is_weekend": 0.18938283791146093,
+      "midweek": -0.08244339574618535,
+      "q4": 0.1810700111368423,
+      "early_year": -0.10867851165168661,
+      "planned_discount_pct": 0.004436771018883256,
+      "sale": 0.1577111660815582,
+      "event_republic_day": 0.134670907254237,
+      "event_holi": 0.03215222647760222,
+      "event_independence_day": 0.16023627821660735,
+      "event_raksha_bandhan": 0.03729279407827294,
+      "event_navratri_dussehra": 0.32773102465209536,
+      "event_diwali": 0.48153246839954333,
+      "event_year_end": 0.13376515157838004,
+      "event_summer_sale": -0.19376513082397315,
+      "event_monsoon_sale": -0.3212669702608034,
+      "payday": 0.11446495628046498,
+      "overlap": -0.37970684946428496,
+      "summer": -0.04072681617244121
+    },
+    "daily": 1.2674455198865657,
+    "total": 1.1771358918204358,
+    "metrics": {
+      "model_name": "Adaptive Ridge 35",
+      "test_days": 182,
+      "mae": 157658.19968009662,
+      "rmse": 215786.88665909617,
+      "mape": 11.235769747006424,
+      "relative_error_pct": 11.140945785787737,
+      "r2_score": 0.8547708969059801
+    }
+  },
+  "30": {
+    "windows": [
+      14,
+      35,
+      56
+    ],
+    "intercept": 13.498958703903211,
+    "weights": {
+      "is_weekend": 0.18938283791146093,
+      "midweek": -0.08244339574618535,
+      "q4": 0.1810700111368423,
+      "early_year": -0.10867851165168661,
+      "planned_discount_pct": 0.004436771018883256,
+      "sale": 0.1577111660815582,
+      "event_republic_day": 0.134670907254237,
+      "event_holi": 0.03215222647760222,
+      "event_independence_day": 0.16023627821660735,
+      "event_raksha_bandhan": 0.03729279407827294,
+      "event_navratri_dussehra": 0.32773102465209536,
+      "event_diwali": 0.48153246839954333,
+      "event_year_end": 0.13376515157838004,
+      "event_summer_sale": -0.19376513082397315,
+      "event_monsoon_sale": -0.3212669702608034,
+      "payday": 0.11446495628046498,
+      "overlap": -0.37970684946428496,
+      "summer": -0.04072681617244121
+    },
+    "daily": 1.282391531572552,
+    "total": 1.1870816272387914,
+    "metrics": {
+      "model_name": "Adaptive Ridge Ensemble",
+      "test_days": 180,
+      "mae": 153205.34641683407,
+      "rmse": 209828.622866126,
+      "mape": 11.01896262509495,
+      "relative_error_pct": 10.907475959880632,
+      "r2_score": 0.8592247968394114
+    }
+  },
+  "90": {
+    "windows": [
+      14,
+      35,
+      56
+    ],
+    "intercept": 13.498958703903211,
+    "weights": {
+      "is_weekend": 0.18938283791146093,
+      "midweek": -0.08244339574618535,
+      "q4": 0.1810700111368423,
+      "early_year": -0.10867851165168661,
+      "planned_discount_pct": 0.004436771018883256,
+      "sale": 0.1577111660815582,
+      "event_republic_day": 0.134670907254237,
+      "event_holi": 0.03215222647760222,
+      "event_independence_day": 0.16023627821660735,
+      "event_raksha_bandhan": 0.03729279407827294,
+      "event_navratri_dussehra": 0.32773102465209536,
+      "event_diwali": 0.48153246839954333,
+      "event_year_end": 0.13376515157838004,
+      "event_summer_sale": -0.19376513082397315,
+      "event_monsoon_sale": -0.3212669702608034,
+      "payday": 0.11446495628046498,
+      "overlap": -0.37970684946428496,
+      "summer": -0.04072681617244121
+    },
+    "daily": 1.2972315013973061,
+    "total": 1.1777645845277174,
+    "metrics": {
+      "model_name": "Adaptive Ridge Ensemble",
+      "test_days": 180,
+      "mae": 163262.70103242827,
+      "rmse": 214337.41830441897,
+      "mape": 11.778629315744162,
+      "relative_error_pct": 11.62351072142949,
+      "r2_score": 0.8531098437452492
+    }
+  }
+}

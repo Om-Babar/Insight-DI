@@ -1,0 +1,36 @@
+{
+  "extra_days": 2190,
+  "params": {
+    "seed": 42,
+    "nthread": 2,
+    "objective": "reg:squarederror",
+    "eval_metric": "mae",
+    "max_depth": 3,
+    "eta": 0.1,
+    "subsample": 0.8
+  },
+  "trials": 12,
+  "validation_mae": 10420.550568181818,
+  "training": 2427,
+  "validation": 55,
+  "test": 74,
+  "rounds": 449,
+  "test_start": "2024-10-19",
+  "test_end": "2024-12-31",
+  "xgboost": {
+    "mae": 17245.758344594644,
+    "wape": 1.6860932837150424,
+    "r2": 0.9916076730023795
+  },
+  "weekly": {
+    "mae": 343201.6967567568,
+    "wape": 33.55434213436879,
+    "r2": -0.45275819668425155
+  },
+  "unit_baseline": {
+    "mae": 171032.48992909046,
+    "wape": 16.721603469347365,
+    "r2": 0.5803835647135471
+  },
+  "max_shap_error": 1.878082275390625
+}

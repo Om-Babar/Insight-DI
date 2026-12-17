@@ -61,3 +61,7 @@ scripts/.child_pids
 
 # Local exports from the snapshot validator
 /backend/uploads/validated_snapshot_*/
+/.env
+/.forecast-env/
+/Dataset/.replication_821/
+/Dataset/.scenario_cache/

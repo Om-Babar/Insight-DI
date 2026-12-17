@@ -37,6 +37,8 @@ class ChatbotQueryResponse(BaseModel):
 # ── Automated Reports Schemas ────────────────────────────────────────
 
 class ReportGenerateRequest(BaseModel):
+    forecast_only: bool = False
+    horizon_days: int = 30
     title: Optional[str] = "InsightDI Executive Intelligence Report"
     include_kpis: bool = True
     include_forecast: bool = True

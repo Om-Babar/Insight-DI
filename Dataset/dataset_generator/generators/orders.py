@@ -24,7 +24,8 @@ def generate_orders_and_items(
     promotions_df: pd.DataFrame,
     competitors_df: pd.DataFrame,
     marketing_df: pd.DataFrame,
-    rng: np.random.Generator
+    rng: np.random.Generator,
+    *, engine_cls=DemandEngine
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
     """Generate orders and order items tables relationally linked to catalog and demand.
     
@@ -40,7 +41,7 @@ def generate_orders_and_items(
     Returns:
         Tuple of (orders_df, order_items_df).
     """
-    engine = DemandEngine(
+    engine = engine_cls(
         config=config,
         products_df=products_df,
         promotions_df=promotions_df,
@@ -110,8 +111,8 @@ def generate_orders_and_items(
             
         # Compute purchase propensities for eligible customers
         cust_weights = [
-            engine.get_customer_purchase_propensity(row["customer_segment"], active_promo_discount, is_fest)
-            for _, row in eligible_customers.iterrows()
+            engine.get_customer_purchase_propensity(segment, active_promo_discount, is_fest)
+            for segment in eligible_customers["customer_segment"]
         ]
         cust_probs = np.array(cust_weights) / sum(cust_weights)
         

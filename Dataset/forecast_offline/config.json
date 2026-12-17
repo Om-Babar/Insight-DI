@@ -1,0 +1,104 @@
+{
+  "random_seed": 137,
+  "generator_version": "forecast-1",
+  "num_customers": 5000,
+  "num_products": 500,
+  "num_orders": 300000,
+  "start_date": "2021-01-01",
+  "end_date": "2023-12-31",
+  "customer_segments": {
+    "Budget / Price Sensitive": 0.35,
+    "Regular": 0.3,
+    "Loyal": 0.15,
+    "Occasional": 0.12,
+    "High Value": 0.08
+  },
+  "age_groups": {
+    "18-24": 0.28,
+    "25-34": 0.42,
+    "35-44": 0.18,
+    "45-54": 0.08,
+    "55+": 0.04
+  },
+  "gender_distribution": {
+    "Male": 0.52,
+    "Female": 0.46,
+    "Other / Prefer not to say": 0.02
+  },
+  "payment_methods": {
+    "UPI": 0.55,
+    "Card": 0.2,
+    "Cash on Delivery": 0.15,
+    "Net Banking": 0.06,
+    "Wallet": 0.04
+  },
+  "loyalty_status_distribution": {
+    "Bronze": 0.6,
+    "Silver": 0.25,
+    "Gold": 0.12,
+    "Platinum": 0.03
+  },
+  "sales_channels": {
+    "Direct Website": 0.5,
+    "Mobile App": 0.38,
+    "Social Commerce": 0.12
+  },
+  "order_status_distribution": {
+    "Delivered": 0.82,
+    "Returned": 0.07,
+    "Cancelled": 0.08,
+    "Pending": 0.03
+  },
+  "return_window_days_min": 2,
+  "return_window_days_max": 14,
+  "refund_rate": 1.0,
+  "marketing_channels": [
+    "Search",
+    "Social Media",
+    "Email",
+    "Display",
+    "Affiliate"
+  ],
+  "marketing_daily_spend_range": {
+    "Search": [
+      800.0,
+      3500.0
+    ],
+    "Social Media": [
+      1000.0,
+      4500.0
+    ],
+    "Email": [
+      200.0,
+      800.0
+    ],
+    "Display": [
+      400.0,
+      1500.0
+    ],
+    "Affiliate": [
+      300.0,
+      1200.0
+    ]
+  },
+  "competitors_per_product": 3,
+  "competitor_names": [
+    "BharatRetail Online",
+    "IndiCart Direct",
+    "Vikas Commerce",
+    "E-Desi Bazaar"
+  ],
+  "competitor_price_ratio_range": [
+    0.85,
+    1.2
+  ],
+  "max_discount_pct": 70.0,
+  "min_order_items": 1,
+  "max_order_items": 4,
+  "strict_schema_validation": true,
+  "strict_referential_integrity": true,
+  "strict_business_rules": true,
+  "min_ks_pvalue": 0.01,
+  "min_r2_utility": 0.15,
+  "min_festival_lift_ratio": 1.15
+}

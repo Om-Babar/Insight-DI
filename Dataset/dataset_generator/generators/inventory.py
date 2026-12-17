@@ -13,6 +13,26 @@ import pandas as pd
 from dataset_generator.config.parameters import DatasetConfig
 
 
+class ReturnLedger:
+    """Book only issued units, at the end of their actual return date."""
+    def __init__(self):
+        self.pending = {}
+
+    def schedule(self, day, product, units, status, return_date):
+        if status != "Returned" or not units:
+            return
+        if pd.isna(return_date):
+            raise ValueError("Returned order requires a return date")
+        due = pd.Timestamp(return_date).date().isoformat()
+        if due < day:
+            raise ValueError("Return precedes order")
+        bucket = self.pending.setdefault(due, {})
+        bucket[product] = bucket.get(product, 0) + units
+
+    def receive(self, day):
+        return self.pending.pop(day, {})
+
+
 def generate_inventory(
     config: DatasetConfig,
     products_df: pd.DataFrame,
@@ -36,11 +56,19 @@ def generate_inventory(
     end_dt = datetime.date.fromisoformat(config.end_date)
     total_days = (end_dt - start_dt).days + 1
     
-    # 1. Join order_items with orders to get (order_date, product_id, quantity)
-    merged_items = order_items_df.merge(orders_df[["order_id", "order_date"]], on="order_id", how="left")
-    # Daily units sold per (product_id, order_date)
-    daily_sales = merged_items.groupby(["product_id", "order_date"])["quantity"].sum().to_dict()
-    
+    orders = orders_df.set_index("order_id", verify_integrity=True)
+    lines = order_items_df.join(orders[["order_date", "order_status", "return_date"]], on="order_id")
+    if lines.order_status.isna().any():
+        raise ValueError("Missing order or order status")
+    lines = lines[lines.order_status != "Cancelled"].copy()
+    lines["order_date"] = pd.to_datetime(lines.order_date).dt.strftime("%Y-%m-%d")
+    demand = {}
+    for day, pid, qty, status, due in lines[
+        ["order_date", "product_id", "quantity", "order_status", "return_date"]
+    ].itertuples(index=False, name=None):
+        demand.setdefault(day, []).append((pid, qty, status, due))
+    returns = ReturnLedger()
+
     inventory_records = []
     inv_counter = 1
     
@@ -59,27 +87,26 @@ def generate_inventory(
     for cur_date in all_dates:
         cur_date_str = cur_date.isoformat()
         
+        # Allocate in line order. An unfilled unit cannot come back later.
+        issued = {}
+        for pid, qty, status, due in demand.get(cur_date_str, []):
+            used = issued.get(pid, 0)
+            filled = min(qty, stock_tracker[pid] - used)
+            issued[pid] = used + filled
+            returns.schedule(cur_date_str, pid, filled, status, due)
+        received = returns.receive(cur_date_str)
         for p_id in prod_ids:
             opening = stock_tracker[p_id]
             reorder_lvl = reorder_tracker[p_id]
-            sold = daily_sales.get((p_id, cur_date_str), 0)
-            
-            # If demand exceeds opening stock, fulfilled units sold cannot exceed available stock
-            # (In physical reality, an SME cannot deliver more units than available on that day)
-            actual_sold = min(opening, sold)
-            
-            # Determine restocking
-            # Restock triggered if stock drops to or below reorder level
+            actual_sold = issued.get(p_id, 0)
             remaining = opening - actual_sold
-            restocked = 0
-            if remaining <= reorder_lvl:
+            restocked = received.get(p_id, 0)
+            if remaining + restocked <= reorder_lvl:
                 # Restock batch sized to bring stock comfortably above reorder level
                 restock_batch = int(reorder_lvl * rng.uniform(2.5, 4.5))
                 # 85% chance restock arrives today, 15% delayed supplier stockout
                 if rng.random() < 0.85:
-                    restocked = restock_batch
-                else:
-                    restocked = 0
+                    restocked += restock_batch
                     
             closing = remaining + restocked
             stockout_flag = 1 if closing == 0 else 0

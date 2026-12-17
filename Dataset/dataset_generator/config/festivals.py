@@ -90,3 +90,12 @@ VERIFIED_FESTIVAL_CALENDAR_2024: List[Dict[str, Any]] = [
         "affected_categories": ["Fashion", "Electronics", "Home & Kitchen", "Sports", "Accessories"],
     },
 ]
+
+def campaign_calendar(config):
+    """Repeat synthetic sale windows, not historical holiday dates."""
+    for year in range(int(config.start_date[:4]), int(config.end_date[:4]) + 1):
+        for template in VERIFIED_FESTIVAL_CALENDAR_2024:
+            event = template.copy()
+            for key in ("actual_date", "sale_start", "sale_end"):
+                event[key] = str(year) + template[key][4:]
+            yield event

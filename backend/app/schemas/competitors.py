@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any
+from typing import Literal, Optional, List, Dict, Any
 from datetime import date
 from pydantic import BaseModel, Field
 
@@ -13,7 +13,8 @@ class ScrapeRequest(BaseModel):
     keywords: Optional[List[str]] = Field(
         default=None, description="Free-text search keywords (e.g. 'wireless earbuds under 2000')."
     )
-    platforms: List[str] = Field(
+    platforms: List[Literal["amazon", "flipkart"]] = Field(
+        min_length=1, max_length=2,
         default=["amazon", "flipkart"],
         description="Marketplaces to scrape. Supported: 'amazon', 'flipkart'.",
     )
@@ -26,6 +27,9 @@ class ScrapedCompetitorItem(BaseModel):
     """A single competitor product scraped from a marketplace."""
     platform: str
     product_title: str
+    seller: Optional[str] = None
+    delivery_charge: Optional[float] = None
+    listing_id: Optional[str] = None
     brand: Optional[str] = None
     price: float
     original_price: Optional[float] = None
@@ -44,6 +48,7 @@ class ScrapeResponse(BaseModel):
     keyword_or_product: str
     items_found: int
     results: List[ScrapedCompetitorItem]
+    error: Optional[str] = None
     scrape_duration_ms: int
 
 
@@ -53,6 +58,7 @@ class FullScrapeResponse(BaseModel):
     platforms_scraped: List[str]
     scrape_results: List[ScrapeResponse]
     matched_to_catalog: int = 0
+    saved: int = 0
 
 
 # ── Competitor Matching ──────────────────────────────────────────

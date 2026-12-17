@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from dataset_generator.config.parameters import DatasetConfig
-from dataset_generator.config.festivals import VERIFIED_FESTIVAL_CALENDAR_2024
+from dataset_generator.config.festivals import campaign_calendar
 
 
 def generate_promotions(config: DatasetConfig, rng: np.random.Generator) -> pd.DataFrame:
@@ -25,7 +25,7 @@ def generate_promotions(config: DatasetConfig, rng: np.random.Generator) -> pd.D
     promo_counter = 1
     
     # 1. Main verified festival sales
-    for fest in VERIFIED_FESTIVAL_CALENDAR_2024:
+    for fest in campaign_calendar(config):
         # Check if festival falls within configured date range
         if fest["sale_start"] >= config.start_date and fest["sale_end"] <= config.end_date:
             # Vary discount slightly around default within bounds
@@ -64,7 +64,12 @@ def generate_promotions(config: DatasetConfig, rng: np.random.Generator) -> pd.D
         },
     ]
     
-    for s in seasonal_specials:
+    windows = [
+        {**sale, **{key: str(year) + sale[key][4:] for key in ("start", "end")}}
+        for year in range(int(config.start_date[:4]), int(config.end_date[:4]) + 1)
+        for sale in seasonal_specials
+    ]
+    for s in windows:
         if s["start"] >= config.start_date and s["end"] <= config.end_date:
             disc = float(s["base_disc"] + rng.uniform(-2.0, 4.0))
             disc = round(min(config.max_discount_pct, max(5.0, disc)), 1)

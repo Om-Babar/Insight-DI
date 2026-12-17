@@ -24,6 +24,12 @@ export const Route = createFileRoute("/")({
 function Overview() {
   const q = useQuery({ queryKey: ["overview"], queryFn: api.overview });
   const d = q.data;
+  const [horizon, setHorizon] = useState(30);
+  const prediction = useQuery({
+    queryKey: ["overview-forecast", horizon],
+    queryFn: () => api.forecast(horizon, "adaptive"),
+    retry: false,
+  });
 
   // Global Date Filter State
   const [range, setRange] = useState<string>("30d");
@@ -33,17 +39,17 @@ function Overview() {
   // Extract trend data points
   const allTrend = useMemo(() => d?.revenue_trend || [], [d?.revenue_trend]);
   const actualTrend = useMemo(() => allTrend.filter((p) => p.actual !== null && p.actual !== undefined), [allTrend]);
-  const forecastPoints = useMemo(() => allTrend.filter((p) => p.forecast !== null && p.forecast !== undefined), [allTrend]);
+
 
   // Dataset date bounds
   const datasetLatestDateStr = useMemo(() => {
-    if (actualTrend.length > 0) return actualTrend[actualTrend.length - 1].date;
+    if (actualTrend.length > 0) return actualTrend[actualTrend.length - 1]!.date;
     if (d?.as_of) return d.as_of.slice(0, 10);
     return new Date().toISOString().slice(0, 10);
   }, [actualTrend, d?.as_of]);
 
   const datasetEarliestDateStr = useMemo(() => {
-    if (actualTrend.length > 0) return actualTrend[0].date;
+    if (actualTrend.length > 0) return actualTrend[0]!.date;
     return datasetLatestDateStr;
   }, [actualTrend, datasetLatestDateStr]);
 
@@ -92,11 +98,7 @@ function Overview() {
     return actualTrend.filter((p) => p.date >= startDateStr && p.date <= endDateStr);
   }, [actualTrend, startDateStr, endDateStr]);
 
-  // Chart data: filtered historical actuals + future forecast trajectory
-  const filteredChartData = useMemo(() => {
-    const pureForecast = forecastPoints.filter((fp) => fp.actual === null || fp.actual === undefined);
-    return [...filteredActuals, ...pureForecast];
-  }, [filteredActuals, forecastPoints]);
+
 
   // Calculate dynamic metrics based on selected date range
   const filteredRevenue = useMemo(() => {
@@ -180,28 +182,6 @@ function Overview() {
       },
     ];
   }, [range, filteredRevenue, baseRevenue, revenueChangePct, calculatedOrders, ordersChangePct, marginVal, d?.kpis, estimatedValueAtRisk, stockoutCount]);
-
-  // Forecast Conclusion derived from real forecast data points
-  const forecastConclusion = useMemo(() => {
-    if (!forecastPoints.length) {
-      return "Revenue is expected to remain stable over the next 14 days, with consistent demand trajectory.";
-    }
-    const horizon = forecastPoints.length;
-    const recentActuals = actualTrend.slice(-horizon);
-    const sumActual = recentActuals.reduce((acc, p) => acc + (p.actual || 0), 0);
-    const sumForecast = forecastPoints.reduce((acc, p) => acc + (p.forecast || 0), 0);
-    const pct = sumActual > 0 ? ((sumForecast - sumActual) / sumActual) * 100 : 0;
-
-    let outlook = "remain stable";
-    if (pct >= 2.5) {
-      outlook = "grow";
-    } else if (pct <= -2.5) {
-      outlook = "soften";
-    }
-
-    const sign = pct >= 0 ? "+" : "";
-    return `Revenue is expected to ${outlook} over the next ${horizon} days, with a projected ${sign}${pct.toFixed(1)}% change.`;
-  }, [forecastPoints, actualTrend]);
 
   // Competitive advantage percentage
   const compSummary = d?.competitive_summary || { cheaper: 0, matched: 0, pricier: 0 };
@@ -358,14 +338,19 @@ function Overview() {
       <div className="mt-6 grid gap-6">
         <Panel
           title="Revenue Forecast"
-          subtitle="Actual performance vs predictive trajectory"
-          actions={<Link to="/forecasting" className="text-xs font-semibold text-analytics hover:underline">Simulate scenarios</Link>}
+          subtitle="From the latest order date, independent of the historical filter"
+          actions={<div className="flex items-center gap-3 text-xs">
+            <select aria-label="Forecast horizon" value={horizon} onChange={e => setHorizon(Number(e.target.value))}>
+              {[7,30,90].map(n => <option key={n} value={n}>Next {n} days</option>)}
+            </select>
+            <Link to="/forecasting" className="font-semibold text-analytics hover:underline">Open forecast</Link>
+          </div>}
         >
-          <QueryState q={q}>
-            {() => (
+          <QueryState q={prediction}>
+            {(result) => (
               <div>
                 <ResponsiveContainer width="100%" height={280}>
-                  <AreaChart data={filteredChartData}>
+                  <AreaChart data={result.series}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
                     <XAxis dataKey="date" tickFormatter={shortDate} {...axisProps} />
                     <YAxis tickFormatter={(v) => fmt(v, "currency")} {...axisProps} width={60} />
@@ -385,7 +370,9 @@ function Overview() {
                   <div className="mt-0.5 size-2 shrink-0 rounded-full bg-analytics" />
                   <p className="leading-relaxed">
                     <span className="font-semibold text-foreground">Forecast Conclusion:</span>{" "}
-                    {forecastConclusion}
+                    {fmt(result.expected_total, "currency", false)} expected from {result.forecast_start_date} to {result.forecast_end_date}
+                    {result.has_previous && ` (${result.expected_change_pct.toFixed(1)}% vs prior ${horizon} days)`}
+                    {" via "}{result.model}
                   </p>
                 </div>
               </div>

@@ -23,6 +23,11 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: insightdi-backend
+    volumes:
+      - type: bind
+        source: ./.forecast-env/credentials
+        target: /run/insightdi
+        read_only: true
     restart: unless-stopped
     ports:
       - "8000:8000"
@@ -33,6 +38,7 @@ services:
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
       - POSTGRES_DB=${POSTGRES_DB:-insightdi}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
       - ENVIRONMENT=development
       - DEBUG=True
       - API_V1_STR=/api/v1

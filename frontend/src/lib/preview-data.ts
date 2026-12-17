@@ -13,7 +13,6 @@ const wave = (i: number, base: number, amp: number) => Math.round(base + Math.si
 const series = (n: number, base: number, amp: number) => Array.from({ length: n }, (_, i) => ({ i, date: iso(i - n + 1), v: wave(i, base, amp) }));
 
 export const recommendations = (): T.Recommendation[] => [
-  { id: "rec-1", action: "Restock Wireless Earbuds Pro (400 units) within 5 days", category: "inventory", priority: "high", reason: "Current stock covers only 4 days at the forecast sales rate.", evidence: ["Forecast: 96 units/day next 14 days", "Stock on hand: 380 units", "Supplier lead time: 6 days"], expected_impact: "Protects ~₹4.2L revenue from stockouts", impact_value: 420000, confidence: 0.91, status: "open" },
   { id: "rec-2", action: "Lower Smart Watch X2 price by 6% to ₹3,749", category: "pricing", priority: "high", reason: "Amazon and Flipkart are 8–11% cheaper; conversion fell 18% this month.", evidence: ["Amazon: ₹3,699 (in stock)", "Flipkart: ₹3,799", "Conversion: 2.1% → 1.7%"], expected_impact: "+22% orders, +₹1.1L monthly profit", impact_value: 110000, confidence: 0.84, status: "open" },
   { id: "rec-3", action: "Shift 20% of ad budget from Display to Search campaigns", category: "marketing", priority: "medium", reason: "Search ROAS is 4.1x vs Display 1.6x.", evidence: ["Search ROAS 4.1x", "Display ROAS 1.6x", "Display CTR fell 30%"], expected_impact: "+₹65K revenue / month at same spend", impact_value: 65000, confidence: 0.77, status: "open" },
   { id: "rec-4", action: "Bundle Phone Cases with Screen Guards", category: "product", priority: "medium", reason: "38% of case buyers buy a guard within 7 days.", evidence: ["Co-purchase rate: 38%", "Guard margin: 61%"], expected_impact: "+6% average order value", confidence: 0.72, status: "open" },
@@ -21,13 +20,6 @@ export const recommendations = (): T.Recommendation[] => [
 ];
 
 export const overview = (): T.Overview => {
-  const s = series(60, 82000, 9000);
-  const trend: T.TrendPoint[] = s.map((p) => ({ date: p.date, actual: p.v }));
-  for (let i = 1; i <= 14; i++) {
-    const f = wave(60 + i, 82000, 9000);
-    trend.push({ date: iso(i), forecast: f, lower: Math.round(f * 0.9), upper: Math.round(f * 1.1) });
-  }
-  trend[59]!.forecast = trend[59]!.actual ?? null;
   return {
     as_of: ago(12),
     health_summary: "Revenue is up 8.4% this month, but margin is under pressure from competitor pricing on Smart Watches and 3 products are close to stocking out.",
@@ -38,11 +30,9 @@ export const overview = (): T.Overview => {
       { key: "inventory", label: "Products at stock risk", value: 3, unit: "number", change_pct: 50, status: "critical", hint: "Could stock out within 7 days" },
     ],
     alerts: [
-      { id: "a1", severity: "critical", title: "Wireless Earbuds Pro will stock out in ~4 days", detail: "Forecast demand exceeds stock on hand.", link: "/recommendations", created_at: ago(40) },
       { id: "a2", severity: "warning", title: "Smart Watch X2 is 9% pricier than Amazon", detail: "Conversion dropped 18% in 2 weeks.", link: "/competition", created_at: ago(90) },
-      { id: "a3", severity: "positive", title: "Bluetooth Speakers beat forecast by 14%", detail: "Search campaign driving demand.", link: "/analytics", created_at: ago(300) },
     ],
-    revenue_trend: trend,
+    revenue_trend: [],
     top_products: [
       { sku: "EB-PRO", name: "Wireless Earbuds Pro", category: "Audio", revenue: 612000, units: 2040, margin_pct: 28, change_pct: 19 },
       { sku: "BS-MINI", name: "Bluetooth Speaker Mini", category: "Audio", revenue: 401000, units: 1610, margin_pct: 31, change_pct: 14 },
@@ -304,120 +294,6 @@ export const analytics = (section: T.AnalyticsSection): T.AnalyticsData => {
   }
 };
 
-export const forecast = (horizon: number, model: string): T.ForecastData => {
-  // Canonical dataset anchor: ends 2024-12-31
-  const baseEnd = new Date("2024-12-31T00:00:00Z");
-  const histDays = 60;
-  const out: T.TrendPoint[] = [];
-
-  for (let i = histDays - 1; i >= 0; i--) {
-    const d = new Date(baseEnd.getTime() - i * day);
-    const dateStr = d.toISOString().slice(0, 10);
-    const val = wave(histDays - i, 82000, 9000);
-    out.push({ date: dateStr, actual: val });
-  }
-
-  let total = 0;
-  let lowerTotal = 0;
-  let upperTotal = 0;
-  const weekendVals: number[] = [];
-  const weekdayVals: number[] = [];
-
-  for (let i = 1; i <= horizon; i++) {
-    const d = new Date(baseEnd.getTime() + i * day);
-    const dateStr = d.toISOString().slice(0, 10);
-    const f = wave(histDays + i, 82000, 9000);
-    const w = 0.08 + i * 0.003;
-    const l = Math.max(10000, Math.round(f * (1 - w)));
-    const u = Math.round(f * (1 + w));
-    total += f;
-    lowerTotal += l;
-    upperTotal += u;
-    const dow = d.getUTCDay();
-    if (dow === 0 || dow === 6) {
-      weekendVals.push(f);
-    } else {
-      weekdayVals.push(f);
-    }
-    out.push({ date: dateStr, forecast: f, lower: l, upper: u });
-  }
-
-  const prevStart = new Date(baseEnd.getTime() - (horizon - 1) * day).toISOString().slice(0, 10);
-  const prevEnd = "2024-12-31";
-  const forecastStart = new Date(baseEnd.getTime() + 1 * day).toISOString().slice(0, 10);
-  const forecastEnd = new Date(baseEnd.getTime() + horizon * day).toISOString().slice(0, 10);
-
-  const models: T.ModelScore[] = [
-    { model: "XGBoost Regressor", mape: 6.8, rmse: 5420, r2: 0.91, mae: 4210, test_days: 74, selected: false },
-    { model: "Random Forest Regressor", mape: 8.1, rmse: 6110, r2: 0.88, mae: 5040, test_days: 74, selected: false },
-    { model: "ARIMA (1,1,1)", mape: 10.4, rmse: 7350, r2: 0.82, mae: 6480, test_days: 74, selected: false },
-  ].map((m) => ({ ...m, selected: model === "auto" ? m.model.includes("XGBoost") : m.model.toLowerCase().includes(model.toLowerCase()) }));
-
-  const prevTotal = Math.round(total / 1.042);
-  const changeAbs = total - prevTotal;
-  const changePct = 4.2;
-
-  const wAvg = weekendVals.length ? Math.round(weekendVals.reduce((a, b) => a + b, 0) / weekendVals.length) : 0;
-  const dAvg = weekdayVals.length ? Math.round(weekdayVals.reduce((a, b) => a + b, 0) / weekdayVals.length) : 0;
-  const wLift = dAvg > 0 ? Number((((wAvg - dAvg) / dAvg) * 100).toFixed(1)) : 0;
-
-  const insights: T.ForecastInsight[] = [
-    {
-      category: "trajectory",
-      title: "Projected Revenue Expansion (+4.2%)",
-      description: `Revenue is projected to reach ₹${total.toLocaleString("en-IN")} over the upcoming ${horizon}-day period (${forecastStart} to ${forecastEnd}), an expected increase of ₹${changeAbs.toLocaleString("en-IN")} (+${changePct.toFixed(1)}%) versus the prior ${horizon}-day baseline (${prevStart} to ${prevEnd}, ₹${prevTotal.toLocaleString("en-IN")}). Estimated run-rate paces at ₹${Math.round(total / horizon).toLocaleString("en-IN")}/day.`,
-      tone: "positive",
-    },
-    {
-      category: "pattern",
-      title: "Intra-Week Variation & Projected Peak Days",
-      description: `Model predictions reflect intra-week demand variations: projected weekend daily revenue averages ₹${wAvg.toLocaleString("en-IN")} (${wLift >= 0 ? "+" : ""}${wLift}% compared to weekday average of ₹${dAvg.toLocaleString("en-IN")}/day).`,
-      tone: "info",
-    },
-    {
-      category: "implication",
-      title: "Inventory & Operational Readiness Review",
-      description: "Higher projected order activity around weekend dates indicates peak warehouse dispatch demand. Business owners should prudently review catalog stock coverage in Business Analytics → Inventory without making stockout assumptions solely from top-level revenue forecasts.",
-      action_label: "Review Inventory Status",
-      action_route: "/analytics?tab=inventory",
-      tone: "neutral",
-    },
-    {
-      category: "action",
-      title: "Scenario Testing & Revenue Driver Diagnostics",
-      description: "To test how pricing adjustments or marketing spend variations could alter this baseline revenue projection, run What-If Simulation. To investigate historical factors behind past performance, inspect Root Cause Analysis.",
-      action_label: "Run What-If Simulation",
-      action_route: "/simulation",
-      tone: "info",
-    },
-  ];
-
-  return {
-    model: model === "auto" ? "XGBoost Regressor" : model,
-    horizon_days: horizon,
-    generated_at: new Date().toISOString(),
-    data_freshness_date: "2024-12-31",
-    latest_actual_date: "2024-12-31",
-    forecast_start_date: forecastStart,
-    forecast_end_date: forecastEnd,
-    previous_period_start_date: prevStart,
-    previous_period_end_date: prevEnd,
-    is_data_stale: true,
-    data_stale_days: Math.floor((Date.now() - baseEnd.getTime()) / day),
-    summary: `Projected revenue of ₹${total.toLocaleString("en-IN")} over the upcoming ${horizon} days (${forecastStart} to ${forecastEnd}).`,
-    series: out,
-    models,
-    expected_total: total,
-    expected_change_pct: changePct,
-    expected_change_abs: changeAbs,
-    previous_period_revenue: prevTotal,
-    total_lower_bound: lowerTotal,
-    total_upper_bound: upperTotal,
-    insights,
-    historical_start_date: out[0]?.date,
-  };
-};
-
 export const competition = (): T.CompetitionData => {
   const mk = (sku: string, name: string, ours: number, amz: number, fk: number, pos: T.CompetitorProduct["position"]): T.CompetitorProduct => ({
     sku, name, our_price: ours, our_discount_pct: 10, our_rating: 4.3, our_reviews: 820, our_availability: "in_stock", position: pos,
@@ -446,247 +322,6 @@ export const competition = (): T.CompetitionData => {
   };
 };
 
-export const rca = (): T.RcaData => {
-  const s = series(30, 1120000, 120000);
-  const factorCards: T.RcaFactorCard[] = [
-    {
-      factor_id: "factor_competitor_pricing",
-      title: "Competitor Pricing & Undercutting",
-      category: "competitive",
-      relationship: "negative",
-      evidence_classification: "statistical_association",
-      classification_label: "Statistical Association",
-      classification_color: "text-blue-500",
-      observed_change: "Marketplace undercut share moved from 14.2% to 18.7% across tracked Amazon and Flipkart listings",
-      evidence: "Average competitor price dropped from ₹3,999 to ₹3,700 across top catalog items.",
-      simple_explanation: "Competitors reduced prices on key overlapping items, dampening store conversion.",
-      contribution_pct: 28.5,
-      metric_impact_type: "Relative Factor Importance",
-      methodology_explanation: "Empirical price checks scraped across Amazon & Flipkart matched listings.",
-      scope_note: "Catalog Monitoring",
-    },
-    {
-      factor_id: "factor_promotions",
-      title: "Promotions & Product Discounts",
-      category: "pricing",
-      relationship: "positive",
-      evidence_classification: "measured_contribution",
-      classification_label: "Measured Contribution",
-      classification_color: "text-emerald-500",
-      observed_change: "Average catalog discount moved from 6.2% to 11.4% (total promotional concessions: ₹1.45L)",
-      evidence: "Promotional discount difference of ₹78,200 recorded across active sales order line items.",
-      simple_explanation: "Promotional price cuts stimulated order volume but compressed net realized revenue.",
-      contribution_pct: 22.0,
-      metric_impact_type: "Relative Factor Importance",
-      methodology_explanation: "Calculated from line-item unit_price and final_price sales order records.",
-      scope_note: "Catalog Pricing Audit",
-    },
-    {
-      factor_id: "factor_marketing",
-      title: "Marketing Activity & ROAS",
-      category: "marketing",
-      relationship: "positive",
-      evidence_classification: "measured_contribution",
-      classification_label: "Measured Contribution",
-      classification_color: "text-emerald-500",
-      observed_change: "Daily ad spend shifted by -12.5% (₹8,900 → ₹7,780/day)",
-      evidence: "Paid search & social impressions declined from 84,000 to 73,500/day across store campaigns.",
-      simple_explanation: "Reduced campaign budgets led directly to fewer top-of-funnel visitors during non-sale weekdays.",
-      contribution_pct: 18.2,
-      metric_impact_type: "Relative Factor Importance",
-      methodology_explanation: "Based on ad campaign spend and clickstream logs from advertising platform records.",
-      scope_note: "Store-wide Marketing",
-    },
-    {
-      factor_id: "factor_returns",
-      title: "Customer Returns & Refund Payouts",
-      category: "operations",
-      relationship: "negative",
-      evidence_classification: "measured_contribution",
-      classification_label: "Measured Contribution",
-      classification_color: "text-emerald-500",
-      observed_change: "Return rate moved from 7.1% to 8.3%; total customer refunds recorded at ₹24.07L",
-      evidence: "779 returned orders verified out of 9,350 delivered orders. Pre-dispatch cancellations are strictly excluded.",
-      simple_explanation: "Customer returns incur direct refund reversals and reverse logistics processing fees.",
-      contribution_pct: 12.4,
-      metric_impact_type: "Relative Factor Importance",
-      methodology_explanation: "Delivered orders genuinely marked Returned in order records.",
-      scope_note: "Eligible Delivered Orders",
-    },
-    {
-      factor_id: "factor_cancellations",
-      title: "Pre-Dispatch Order Cancellations",
-      category: "operations",
-      relationship: "negative",
-      evidence_classification: "measured_contribution",
-      classification_label: "Measured Contribution",
-      classification_color: "text-emerald-500",
-      observed_change: "Cancellation rate moved from 7.2% to 7.8%; lost order pipeline value at ₹25.02L",
-      evidence: "816 pre-dispatch cancellations logged out of 10,476 total placed orders.",
-      simple_explanation: "Pre-dispatch cancellations represent unfulfilled gross order bookings cancelled prior to shipment.",
-      contribution_pct: 10.9,
-      metric_impact_type: "Relative Factor Importance",
-      methodology_explanation: "Orders cancelled before fulfillment over total placed orders.",
-      scope_note: "Placed Order Pipeline",
-    },
-    {
-      factor_id: "factor_seasonality",
-      title: "Calendar Cycles & Day-of-Week Cadence",
-      category: "seasonality",
-      relationship: "neutral",
-      evidence_classification: "model_explanation",
-      classification_label: "Model Explanation",
-      classification_color: "text-indigo-500",
-      observed_change: "Recurring weekly purchasing pattern with regular Saturday & Sunday consumer shopping peaks",
-      evidence: "Historical time-series decomposition confirms significant day-of-week cadence variation.",
-      simple_explanation: "Consumer discretionary shopping concentrates around weekends and bi-weekly salary cycles.",
-      contribution_pct: 8.0,
-      metric_impact_type: "Relative Factor Importance",
-      methodology_explanation: "Derived from historical 366-day time-series regression and TreeSHAP day-of-week feature weights.",
-      scope_note: "Calendar Baseline",
-    },
-  ];
-
-  const waterfallSteps: T.RcaWaterfallStep[] = [
-    { name: "Previous Baseline (02 Nov – 01 Dec 2024)", value: 34586343.55, formatted_value: "₹34,586,343.55", category: "baseline", is_subtotal: true, note: "Authoritative historical baseline for Store-wide Catalog" },
-    { name: "Promotional Discount Concessions", value: -128450.00, formatted_value: "-₹128,450.00", category: "pricing", is_subtotal: false, note: "Net variation in promotional price concessions (+₹128,450.00)" },
-    { name: "Customer Return Refunds", value: -84200.00, formatted_value: "-₹84,200.00", category: "operations", is_subtotal: false, note: "Net difference in customer return refund payouts (+₹84,200.00)" },
-    { name: "Pre-Dispatch Order Cancellations", value: -56100.00, formatted_value: "-₹56,100.00", category: "operations", is_subtotal: false, note: "Net variance in pre-dispatch cancelled order pipeline (+₹56,100.00)" },
-    { name: "Unexplained Business Residual", value: -585456.56, formatted_value: "-₹585,456.56", category: "residual", is_residual: true, note: "Unexplained residual (-₹585,456.56, 68.5% of total change) reflects organic consumer demand shifts, unmeasured price elasticity, and external marketplace trends." },
-    { name: "Current Period Total (02 Dec – 31 Dec 2024)", value: 33732136.99, formatted_value: "₹33,732,136.99", category: "final", is_subtotal: true, note: "Authoritative current performance for Store-wide Catalog" },
-  ];
-
-  return {
-    controls: {
-      metric: "revenue",
-      metric_label: "Net Revenue",
-      period: "30d",
-      period_label: "Last 30 Days",
-      comparison_type: "previous_equivalent_period",
-      start_date: "2024-12-02",
-      end_date: "2024-12-31",
-      prev_start_date: "2024-11-02",
-      prev_end_date: "2024-12-01",
-    },
-    summary: {
-      metric_key: "revenue",
-      metric_label: "Net Revenue",
-      unit: "currency",
-      current_value: 33732136.99,
-      previous_value: 34586343.55,
-      absolute_change: -854206.56,
-      percent_change: -2.47,
-      severity: "stable",
-      period_current_label: "02 Dec 2024 – 31 Dec 2024",
-      period_previous_label: "02 Nov 2024 – 01 Dec 2024",
-      simple_explanation: "Net Revenue for store-wide catalog decreased by 2.5% (₹854,206.56) in 02 Dec 2024 – 31 Dec 2024 compared to the previous period (02 Nov 2024 – 01 Dec 2024).",
-      investigation_scope: "Store-wide Catalog",
-    },
-    factor_cards: factorCards,
-    financial_impact: {
-      is_additive_waterfall: true,
-      title: "Reconciled Financial Value Decomposition",
-      subtitle: "Additive bridge accounting for metric change between baseline and current periods",
-      baseline_value: 34586343.55,
-      final_value: 33732136.99,
-      total_change: -854206.56,
-      steps: waterfallSteps,
-      unexplained_residual: -585456.56,
-      reconciliation_verified: true,
-      reconciliation_note: "Exact financial reconciliation: Baseline + Measured Operational Variances + Unexplained Residual = Current Period Total.",
-    },
-    business_impact: {
-      by_product: [
-        { id: "PROD0102", name: "Wireless Noise-Canceling Headphones", secondary_info: "Audio", current_val: 4120000, previous_val: 4450000, abs_change: -330000, pct_change: -7.42, share_pct: 12.2, status: "In Stock" },
-        { id: "PROD0261", name: "ElectraPlus Wireless Earbuds", secondary_info: "Electronics", current_val: 386432.53, previous_val: 428024.18, abs_change: -41591.65, pct_change: -9.72, share_pct: 1.15, status: "In Stock" },
-        { id: "PROD0305", name: "Smart Fitness Watch Gen 2", secondary_info: "Wearables", current_val: 3210000, previous_val: 3480000, abs_change: -270000, pct_change: -7.76, share_pct: 9.5, status: "In Stock" },
-      ],
-      by_category: [
-        { id: "Electronics", name: "Electronics", current_val: 14250000, previous_val: 14780000, abs_change: -530000, pct_change: -3.59, share_pct: 42.2 },
-        { id: "Audio", name: "Audio", current_val: 12450000, previous_val: 12980000, abs_change: -530000, pct_change: -4.08, share_pct: 36.9 },
-      ],
-      by_channel: [
-        { id: "direct", name: "Direct Website", current_val: 18200000, previous_val: 18750000, abs_change: -550000, pct_change: -2.93, share_pct: 54.0 },
-        { id: "amazon", name: "Amazon Marketplace", current_val: 15532136.99, previous_val: 15836343.55, abs_change: -304206.56, pct_change: -1.92, share_pct: 46.0 },
-      ],
-      by_segment: [
-        { id: "repeat", name: "Loyal Customers", current_val: 21850000, previous_val: 22100000, abs_change: -250000, pct_change: -1.13, share_pct: 64.8 },
-        { id: "regular", name: "Regular Shoppers", current_val: 11882136.99, previous_val: 12486343.55, abs_change: -604206.56, pct_change: -4.84, share_pct: 35.2 },
-      ],
-    },
-    unusual_activity: s.map((p, i) => ({
-      date: p.date,
-      day_name: new Date(p.date).toLocaleDateString("en-US", { weekday: "short" }),
-      actual: p.v,
-      expected: Math.round(p.v * (i === 12 ? 1.25 : 1)),
-      deviation_abs: i === 12 ? -Math.round(p.v * 0.25) : 0,
-      deviation_pct: i === 12 ? -20.0 : 0,
-      is_anomaly: i === 12,
-      severity: i === 12 ? ("warning" as const) : ("normal" as const),
-      flag: i === 12 ? p.v : null,
-    })),
-    event_timeline: [
-      { event_id: "promo_1", date: "2024-12-14", event_type: "promotion", title: "Campaign Launch: Year-End Mega Clearance", description: "Catalog promotional discount offering up to 15% off.", impact_level: "high", affected_entity: "All Catalog" },
-      { event_id: "comp_1", date: "2024-12-18", event_type: "competitor", title: "Amazon discounted competing wearable listings by 8%", description: "Scraper recorded price drop across top 3 competing SKUs.", impact_level: "high", affected_entity: "Wearables & Audio" },
-    ],
-    next_steps: [
-      { step_number: 1, title: "Review Promotional Pricing on ElectraPlus Wireless Earbuds (PROD0261)", action_type: "pricing_audit", description: "Promotional discount concessions increased significantly. Evaluate margin impact in simulator.", link_module: "What-If Simulation", link_path: "/simulation?product_id=PROD0261", context_params: { product_id: "PROD0261" } },
-      { step_number: 2, title: "Audit Marketplace Price Undercuts", action_type: "competitor_review", description: "18.7% of marketplace price checks undercut your store listing. Inspect Buy-Box parity.", link_module: "Competitive Intelligence", link_path: "/competition", context_params: { category: "Electronics" } },
-      { step_number: 3, title: "Review Return Quality Control", action_type: "operations_audit", description: "Delivered return rate is at 8.3%. Inspect return reasons in Business Analytics.", link_module: "Business Analytics", link_path: "/analytics?section=inventory", context_params: { metric: "returns" } },
-    ],
-    advanced_analysis: {
-      model_name: "XGBoost Regressor (TreeSHAP)",
-      training_window: "Full 2024 Historical Dataset (366 daily observations, 74 out-of-time test days)",
-      training_sample_count: 366,
-      r2_fit: 0.532,
-      methodology_notes: "Models benchmarked using 80/20 chronological walk-forward time-series validation (74 evaluation test days). Note: TreeSHAP values quantify how input features influence the machine learning model's numerical forecast; they explain model predictions and do not establish direct business causation.",
-      shap_features: [
-        { feature: "spend", business_meaning: "Marketing Ad Spend (Direct Customer Acquisition)", mean_abs_shap: 42500, direction_impact: "positive", rank: 1 },
-        { feature: "is_festival", business_meaning: "Festival Season Promotional Demand Surge", mean_abs_shap: 31200, direction_impact: "positive", rank: 2 },
-        { feature: "day_of_week", business_meaning: "Day of Week Pattern (Weekend Shopping Lift)", mean_abs_shap: 18900, direction_impact: "positive", rank: 3 },
-      ],
-      model_benchmarks: [
-        { model_name: "XGBoost Regressor", r2_score: 0.532, mae: 233290.82, rmse: 382590.19, relative_error_pct: 18.7, benchmark_status: "Best Among Tested Models" },
-        { model_name: "Random Forest Regressor", r2_score: 0.508, mae: 232698.77, rmse: 392562.84, relative_error_pct: 18.7, benchmark_status: "Alternative Candidate" },
-        { model_name: "ARIMA (1,1,1)", r2_score: -0.084, mae: 351375.24, rmse: 582352.43, relative_error_pct: 28.2, benchmark_status: "Time-Series Baseline" },
-      ],
-    },
-    problem: {
-      title: "Net Revenue decreased by 2.5% (₹854,206.56)",
-      metric: "Net Revenue",
-      change_pct: -2.47,
-      period: "02 Dec 2024 – 31 Dec 2024 vs 02 Nov 2024 – 01 Dec 2024",
-      summary: "Net Revenue for store-wide catalog decreased by 2.5% (₹854,206.56) in 02 Dec 2024 – 31 Dec 2024 compared to the previous period.",
-    },
-    main_cause: {
-      factor: "Competitor Pricing & Undercutting",
-      contribution_pct: 28.5,
-      explanation: "Marketplace undercut share moved from 14.2% to 18.7% across tracked Amazon and Flipkart listings.",
-    },
-    factors: [
-      { factor: "Competitor Pricing & Undercutting", contribution_pct: 28.5, direction: "negative", explanation: "Marketplace rivals priced cheaper on key items." },
-      { factor: "Promotions & Product Discounts", contribution_pct: 22.0, direction: "positive", explanation: "Higher promotional discounts compressed net revenue." },
-      { factor: "Marketing Activity & ROAS", contribution_pct: 18.2, direction: "positive", explanation: "Ad spend decreased by 12.5%." },
-      { factor: "Customer Returns & Refund Payouts", contribution_pct: 12.4, direction: "negative", explanation: "Delivered return rate was 8.3%." },
-      { factor: "Pre-Dispatch Order Cancellations", contribution_pct: 10.9, direction: "negative", explanation: "Pre-dispatch cancellation rate was 7.8%." },
-      { factor: "Calendar Cycles & Day-of-Week Cadence", contribution_pct: 8.0, direction: "neutral", explanation: "Weekly purchasing rhythm." },
-    ],
-    waterfall: waterfallSteps.map((w) => ({ name: w.name, value: w.value })),
-    anomalies: s.map((p, i) => ({
-      date: p.date,
-      value: p.v,
-      expected: Math.round(p.v * (i === 12 ? 1.25 : 1)),
-      anomaly: i === 12,
-    })),
-    shap: [
-      { feature: "spend", importance: 0.42 },
-      { feature: "is_festival", importance: 0.31 },
-      { feature: "day_of_week", importance: 0.18 },
-    ],
-    model_info: { model: "XGBoost Regressor (TreeSHAP)", samples: 366, r2: 0.532 },
-  };
-};
-
 export const simulate = (inp: T.SimulationInput): T.SimulationResult => {
   const base: T.SimulationInput = { ad_spend: 300000, price: 3999, discount_pct: 10, restock_units: 500 };
   const calc = (x: T.SimulationInput): T.SimulationMetrics => {
@@ -705,17 +340,6 @@ export const simulate = (inp: T.SimulationInput): T.SimulationResult => {
     impact: [{ name: "Baseline profit", value: b.profit }, { name: "Price & discount", value: Math.round((s.profit - b.profit) * 0.6) }, { name: "Ad spend", value: Math.round((s.profit - b.profit) * 0.3) }, { name: "Stock", value: Math.round((s.profit - b.profit) * 0.1) }, { name: "Simulated profit", value: s.profit }],
     notes: [s.stockout_probability > 0.4 ? "High stockout risk — increase restock units." : "Stock level is sufficient for expected demand.", s.profit > b.profit ? "This scenario improves profit." : "This scenario reduces profit versus today."],
   };
-};
-
-export const copilot = (q: string): T.CopilotAnswer => {
-  const l = q.toLowerCase();
-  if (l.includes("compet") || l.includes("amazon") || l.includes("price"))
-    return { answer: "You are more expensive than Amazon and Flipkart on 4 of 16 tracked products. The biggest gap is Smart Watch X2 (8% above Amazon), which coincides with an 18% drop in its orders.", highlights: [{ label: "Pricier than market", value: "4 products", tone: "warning" }, { label: "Largest gap", value: "Smart Watch X2 +8%", tone: "critical" }], next_steps: [{ label: "Open Competitive Intelligence", to: "/competition" }, { label: "Simulate a price cut", to: "/simulation" }], sources: ["internal", "competitor"] };
-  if (l.includes("forecast") || l.includes("next"))
-    return { answer: "Revenue is forecast to grow ~6% over the next 30 days. Expect a mid-month dip and a weekend peak. Earbuds demand will exceed current stock in about 4 days.", highlights: [{ label: "Expected growth", value: "+6.2%", tone: "good" }, { label: "Stockout risk", value: "Earbuds Pro", tone: "critical" }], next_steps: [{ label: "View forecast", to: "/forecasting" }], sources: ["internal"] };
-  if (l.includes("why") || l.includes("drop"))
-    return { answer: "Smart Watch X2 orders fell 18%. 52% of the drop is explained by competitor pricing, 24% by fewer ad impressions, and the rest by a rating dip and seasonality.", highlights: [{ label: "Main cause", value: "Competitor price gap (52%)", tone: "critical" }], next_steps: [{ label: "Open Root Cause Analysis", to: "/root-cause" }, { label: "See recommendations", to: "/recommendations" }], sources: ["internal", "competitor"] };
-  return { answer: "This month revenue is ₹26.1L (+8.4%) from 3,482 orders. Margin slipped to 21.6% due to competitor pricing pressure. Three products need restocking this week.", highlights: [{ label: "Revenue", value: "₹26.1L (+8.4%)", tone: "good" }, { label: "Margin", value: "21.6% (−2.3 pts)", tone: "warning" }], next_steps: [{ label: "See recommendations", to: "/recommendations" }], sources: ["internal", "external"] };
 };
 
 export const profile = (file: File): T.DatasetProfile => ({
@@ -751,9 +375,4 @@ export const history = (): T.UploadHistoryItem[] => [
   { id: "h2", filename: "inventory_snapshot.xlsx", detected_type: "Inventory", rows: 48, quality_score: 97, status: "ingested", uploaded_at: ago(60 * 24 * 2), data_coverage: "Current Stock · Oct 2026", last_processed_at: ago(60 * 24 * 2 - 3), impact_modules: ["Business Analytics", "Forecasting", "What-If Simulation"] },
   { id: "h3", filename: "ad_campaigns.json", detected_type: "Marketing", rows: 312, quality_score: 74, status: "pending_review", uploaded_at: ago(60 * 5), data_coverage: "15 Aug – 5 Oct 2026", last_processed_at: ago(60 * 4), impact_modules: ["Business Analytics", "RCA"] },
   { id: "h4", filename: "imdb_movies_top100.csv", detected_type: "Unsupported", rows: 1450, quality_score: 18, status: "rejected", uploaded_at: ago(60 * 24 * 1), data_coverage: "N/A", last_processed_at: ago(60 * 24 * 1), rejection_reason: "Dataset rejected: No supported E-commerce business structure detected." },
-];
-
-export const reports = (): T.ReportItem[] => [
-  { id: "r1", type: "Monthly business summary", from: iso(-60), to: iso(-30), created_at: ago(60 * 24 * 29), status: "ready" },
-  { id: "r2", type: "Competitive pricing", from: iso(-14), to: iso(0), created_at: ago(60 * 3), status: "ready" },
 ];

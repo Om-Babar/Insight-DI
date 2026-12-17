@@ -17,6 +17,7 @@ from app.models.upload import Quarantine
 
 
 def recover(folder, conn, digest, persist, source=""):
+    source_label = source
     learners, drift = {}, {}
 
     frames, raw, profiles, failures = {}, {}, {}, {}
@@ -249,7 +250,8 @@ def recover(folder, conn, digest, persist, source=""):
         for start in range(0, len(retired), 1000):
             conn.execute(delete(Quarantine.__table__).where(
                 Quarantine.fingerprint.in_(retired[start:start+1000])))
-    warnings = validate(tables)
+    inventory_audit = {}
+    warnings = validate(tables, inventory_audit, source_label)
     if tables["inventory"].empty:
         warnings = []
     links = discover_links(tables)
@@ -276,7 +278,7 @@ def recover(folder, conn, digest, persist, source=""):
         delta = actions.loc[tables[name].index].value_counts().to_dict()
         totals.update(delta)
         profiles[name]["delta"] = delta
-    return tables, summary_tables, dict(drift=drift, _plans=plans, updated=totals["update"],
+    return tables, summary_tables, dict(inventory_audit=inventory_audit, drift=drift, _plans=plans, updated=totals["update"],
         unchanged=totals["skip"] + totals["advance"] + totals["baseline"],
         new_rows=totals["insert"], _identity=(links_to_save, keys_to_save), identity_matches=dict(matches), profiles=profiles, warnings=warnings, resolved=changed,
         relationships=links, rows=sum(map(len, tables.values())), duplicates=duplicates,

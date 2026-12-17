@@ -1,0 +1,7 @@
+level,days,inside,count,coverage,limited
+daily,7,166,182,91.20879120879121,False
+daily,30,168,180,93.33333333333333,False
+daily,90,174,180,96.66666666666667,False
+total,7,26,26,100.0,False
+total,30,6,6,100.0,False
+total,90,2,2,100.0,True

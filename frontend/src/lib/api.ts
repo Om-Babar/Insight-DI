@@ -67,6 +67,7 @@ export const api = {
 
         return {
           ...base,
+          revenue_trend: raw.revenue_trend ?? [],
           as_of: raw?.latest_data_date ? String(raw.latest_data_date) : base.as_of,
           health_summary: `Business operations healthy with ₹${(totalRev / 10000000).toFixed(2)} Cr total revenue across ${totalOrders.toLocaleString()} verified orders. Return rate is controlled at ${returnRate}%.`,
           kpis: [
@@ -120,14 +121,23 @@ export const api = {
     return request<any>(`${path}${qs({ range, ...params })}`, undefined, () => preview.analytics(section));
   },
   
-  forecast: (horizon: number, model: string, category?: string) => {
+  explanation: (period:number, selected:string) =>
+    request<{source:string;text?:string}>("/api/v1/forecast/explanation"+qs({period,selected}),{method:"POST"}),
+  monthly: (months: number) => request<{
+    start: string; end: string; days: number; total: number;
+    previous_pct: number | null; year_pct: number | null;
+    drivers: Record<string,number>;
+    events: {name:string;discount:number|null}[];
+    rows: {month: string; festivals: Record<string,number>; contributions: Record<string,number>; forecast: number; mom: number | null; yoy: number | null}[];
+  }>("/api/v1/forecast/monthly" + qs({ months, scenario: "true" })),
+  forecast: (horizon: number, model: string, scenario = true) => {
     const path = model === "arima" ? "/api/v1/forecast/timeseries" : "/api/v1/forecast/revenue";
     const method = model === "arima" ? "GET" : "POST";
-    const body = model === "arima" ? undefined : JSON.stringify({ horizon_days: horizon, model_type: model });
+    const body = model === "arima" ? undefined : JSON.stringify({ horizon_days: horizon, festival_scenario: scenario, model_type: model==="db2024" ? "adaptive" : model, as_of: model==="db2024" ? "2024-12-31" : undefined });
     return request<T.ForecastData>(
       `${path}${qs(model === "arima" ? { horizon } : {})}`,
-      { method, body },
-      () => preview.forecast(horizon, model),
+      { method, ...(body ? { body } : {}) },
+      undefined,
       (d: any): T.ForecastData => {
         if (d.series && d.expected_total !== undefined && !d.forecast) return d;
 
@@ -154,9 +164,9 @@ export const api = {
 
         if (series.length > 0 && forecastPoints.length > 0) {
           const lastHist = series[series.length - 1]!;
-          lastHist.forecast = lastHist.actual;
-          lastHist.lower = lastHist.actual;
-          lastHist.upper = lastHist.actual;
+          lastHist.forecast = lastHist.actual ?? null;
+          lastHist.lower = lastHist.actual ?? null;
+          lastHist.upper = lastHist.actual ?? null;
         }
 
         const combinedSeries = [...series, ...forecastPoints];
@@ -196,7 +206,13 @@ export const api = {
         const forecastEndDate = d.forecast_end_date || forecastPoints[forecastPoints.length - 1]?.date || "";
 
         return {
-          model: d.model_name || "XGBoost Regressor",
+          model: d.model_name || model,
+          comparison: d.comparison,
+          drivers: d.contributions,
+          scheduled: d.scheduled_promotions,
+          wape: d.evaluation?.relative_error_pct,
+          festivalDrivers: Object.fromEntries((d.forecast || []).map((p:any) => [p.date,p.festivals ?? {}])),
+          dailyDrivers: Object.fromEntries((d.forecast || []).map((p:any) => [p.date,p.contributions])),
           horizon_days: d.horizon_days || horizon,
           generated_at: d.generated_at || new Date().toISOString(),
           data_freshness_date: d.data_freshness_date || latestActualDate,
@@ -210,6 +226,7 @@ export const api = {
           summary: fallbackSummary,
           series: combinedSeries,
           models,
+          has_previous: d.previous_period_revenue != null,
           expected_total: d.total_projected_revenue ?? 0,
           expected_change_pct: d.expected_change_pct ?? 0,
           expected_change_abs: d.expected_change_abs ?? 0,
@@ -224,118 +241,29 @@ export const api = {
   },
   competition: () => request<T.CompetitionData>("/api/v1/competitors/intelligence", undefined, preview.competition),
   
-  refreshCompetition: () =>
-    request<any>("/api/v1/competitors/scrape", { method: "POST", body: JSON.stringify({ platforms: ["amazon", "flipkart"], max_results_per_keyword: 3 }) }, () => ({ status: "completed" })),
-    
-  rca: (params?: { metric?: string; period?: string; start_date?: string; end_date?: string; filter_product_id?: string; filter_category?: string; filter_channel?: string; filter_segment?: string }) =>
-    request<T.RcaData>(
-      `/api/v1/rca/diagnose${qs(params || {})}`,
-      undefined,
-      preview.rca,
-      (raw: any): T.RcaData => {
-        const base = preview.rca();
-        const anomaly = raw?.anomaly;
-        const changePct = anomaly?.percent_change ?? raw?.summary?.percent_change ?? -18;
-        const metricName = (anomaly?.metric || raw?.summary?.metric_key || "daily_revenue").replace(/_/g, " ");
-        const metricFormatted = metricName.charAt(0).toUpperCase() + metricName.slice(1);
-        const isPositive = (anomaly?.status === "surge") || changePct >= 0;
+  collectionStatus: () => request<{total:number; retry_at:string|null}>("/api/v1/competitors/collection-status"),
+  observations: () => request<{configured: boolean; items: {
+    product_title: string; platform: string; product_url: string; scraped_at: string; price: number;
+    rating: number | null; review_count: number | null; stock_status: string; delivery_charge: number | null;
+    seller: string | null; brand: string | null; original_price: number | null; discount_pct: number;
+    keyword: string;
+  }[]}>("/api/v1/competitors/observations"),
+  refreshCompetition: (keyword: string) =>
+    request<{saved: number; scrape_results: {platform: string; items_found: number; error?: string}[]}>(
+      "/api/v1/competitors/scrape", { method: "POST", body: JSON.stringify({
+        keywords: [keyword], platforms: ["amazon", "flipkart"], max_results_per_keyword: 3,
+      }) }),
 
-        const factorCards: T.RcaFactorCard[] = raw?.factors || [];
-        const factors = (factorCards.length > 0)
-          ? factorCards.map((f: any) => ({
-              factor: f.title || f.factor_name || "Unknown Factor",
-              contribution_pct: Math.round(f.contribution_pct ?? f.impact_pct ?? 0),
-              direction: (f.relationship === "positive" || f.direction === "positive") ? ("positive" as const) : ("negative" as const),
-              explanation: f.simple_explanation || f.evidence || "",
-            }))
-          : (raw?.contributing_factors && raw.contributing_factors.length > 0)
-          ? raw.contributing_factors.map((f: any) => ({
-              factor: (f.factor_name || "Unknown Factor").replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()),
-              contribution_pct: Math.round(f.impact_pct ?? 0),
-              direction: f.direction === "negative" ? ("negative" as const) : ("positive" as const),
-              explanation: f.evidence || `${f.factor_name} correlated at ${(f.correlation_score ?? 0).toFixed(2)}`,
-            }))
-          : base.factors;
+  rcaSummary: (day:string) =>
+    request<{source:string;business:string;model:string;actions:string[]}>("/api/v1/rca/summary"+qs({day}),{method:"POST"}),
+  rcaDiscovery: (params:Record<string,string|undefined>) =>
+    request<import("./types").Discovery>("/api/v1/rca/discovery"+qs(params)+(params["key"]===""?"&key=":"")),
+  rcaOptions: () => request<Record<"categories"|"channels"|"segments",string[]>>("/api/v1/rca/options"),
+  rca: (params: Record<string,string|undefined>) =>
+    request<T.RcaData>(`/api/v1/rca/diagnose${qs(params)}`),
+  rcaExplain: (target_date:string) => request<{natural_language_xai_summary:string;waterfall_contributions:{feature:string;shap_value:number}[]}>(
+    "/api/v1/rca/explain"+qs({target_date})),
 
-        const primary = factors[0] || base.factors[0];
-
-        // Format waterfall for charts
-        const waterfall = raw?.financial_impact?.steps
-          ? raw.financial_impact.steps.map((s: any) => ({
-              name: s.name,
-              value: s.value,
-              formatted_value: s.formatted_value,
-              category: s.category,
-              is_subtotal: s.is_subtotal,
-              is_residual: s.is_residual,
-              note: s.note,
-            }))
-          : base.waterfall;
-
-        // Format anomalies for chart
-        const anomalies = raw?.unusual_activity
-          ? raw.unusual_activity.map((a: any) => ({
-              date: a.date,
-              day_name: a.day_name,
-              value: a.actual,
-              expected: a.expected,
-              deviation_abs: a.deviation_abs,
-              deviation_pct: a.deviation_pct,
-              anomaly: a.is_anomaly,
-              severity: a.severity,
-              flag: a.flag,
-            }))
-          : base.anomalies;
-
-        // Format SHAP features
-        const shap = raw?.advanced_analysis?.shap_features
-          ? raw.advanced_analysis.shap_features.map((s: any) => ({
-              feature: s.business_meaning || s.feature,
-              raw_feature: s.feature,
-              importance: s.mean_abs_shap,
-              direction: s.direction_impact,
-            }))
-          : base.shap;
-
-        return {
-          controls: raw?.controls,
-          summary: raw?.summary,
-          factor_cards: factorCards,
-          financial_impact: raw?.financial_impact,
-          business_impact: raw?.business_impact,
-          unusual_activity: raw?.unusual_activity,
-          event_timeline: raw?.event_timeline,
-          next_steps: raw?.next_steps,
-          advanced_analysis: raw?.advanced_analysis,
-          problem: {
-            title: raw?.summary?.simple_explanation
-              ? `${raw.summary.metric_label} shifted by ${changePct >= 0 ? "+" : ""}${changePct.toFixed(1)}%`
-              : (anomaly
-                ? `${metricFormatted} shifted by ${changePct >= 0 ? "+" : ""}${changePct.toFixed(1)}% (${anomaly.status || (isPositive ? "surge" : "drop")})`
-                : base.problem.title),
-            metric: raw?.summary?.metric_label || metricFormatted,
-            change_pct: changePct,
-            period: raw?.summary?.period_current_label || anomaly?.period_current || base.problem.period,
-            summary: raw?.summary?.simple_explanation || raw?.root_cause_summary || base.problem.summary,
-          },
-          main_cause: {
-            factor: primary?.factor || base.main_cause.factor,
-            contribution_pct: primary?.contribution_pct ?? base.main_cause.contribution_pct,
-            explanation: primary?.explanation || raw?.summary?.simple_explanation || base.main_cause.explanation,
-          },
-          factors,
-          waterfall,
-          anomalies,
-          shap,
-          model_info: {
-            model: raw?.advanced_analysis?.model_name || base.model_info.model,
-            samples: raw?.advanced_analysis?.training_sample_count || base.model_info.samples,
-            r2: raw?.advanced_analysis?.r2_fit || base.model_info.r2,
-          },
-        };
-      }
-    ),
-  
   recommendations: () =>
     request<T.Recommendation[]>(
       "/api/v1/recommendations/prescriptions",
@@ -369,7 +297,14 @@ export const api = {
     request<T.SimulationResult>("/api/v1/recommendations/simulate", { method: "POST", body: JSON.stringify(input) }, () => preview.simulate(input)),
     
   copilot: (question: string) =>
-    request<T.CopilotAnswer>("/api/v1/chatbot/query", { method: "POST", body: JSON.stringify({ query: question, include_history: false }) }, () => preview.copilot(question)),
+    request<T.CopilotAnswer>("/api/v1/chatbot/query", {
+      method: "POST", body: JSON.stringify({ message: question }),
+    }, undefined, data => ({
+      answer: data.reply, highlights: [],
+      next_steps: data.detected_intent === "forecast" ? [{ label: "View forecast", to: "/forecasting" }] : [],
+      sources: (data.sources_used ?? []).map((source: string) =>
+        source === "external_knowledge" ? "external" : source === "live_competitive_data" ? "competitor" : "internal"),
+    })),
     
   snapshot: (files: File[], digest?: string, source = "") => {
     const body = new FormData();
@@ -395,6 +330,7 @@ export const api = {
         products: { product_id: string; product_name: string; units: number; sales: number; customers: number }[] };
       rows: number;
       resolved: number;
+      inventory_audit?: { basis?: string; inventory_units: number; delivered_units: number; mismatches: number };
       warnings: string[];
       relationships: { child: string; field: string; parent: string; declared: boolean }[];
       profiles: Record<string, { source: string; rows: number; mapping: Record<string, string>; methods?: Record<string, string>; ignored: string[] }>;
@@ -445,12 +381,17 @@ export const api = {
         VALIDATED: "pending_review", MAPPED: "pending_review" } as Record<string, T.UploadHistoryItem["status"]>)[entry.status] ?? entry.status,
     }))),
   
-  reports: () => request<T.ReportItem[]>("/api/v1/chatbot/report/generate", { method: "POST", body: JSON.stringify({ format: "json", focus_areas: ["sales"] }) }, preview.reports),
-  
-  generateReport: (type: string, from: string, to: string) =>
-    request<T.ReportItem>("/api/v1/chatbot/report/generate", { method: "POST", body: JSON.stringify({ format: "json", focus_areas: [type] }) }, () => ({
-      id: `r-${Date.now()}`, type, from, to, created_at: new Date().toISOString(), status: "ready",
-    })),
-    
-  reportUrl: (id: string, format: "pdf" | "csv") => (isPreviewMode ? undefined : `${API_BASE_URL}/api/v1/chatbot/report/generate`),
+  generateReport: (type: string, from: string, to: string, horizon: number) =>
+    request<T.ReportItem>("/api/v1/chatbot/report/generate", {
+      method: "POST",
+      body: JSON.stringify({ format: "bundle", title: type, forecast_only: type === "Forecast",
+        include_forecast: type === "Forecast" || type === "Executive summary", horizon_days: horizon }),
+    }, undefined, ({ report, pdf, csv }) => {
+      const forecast = report.revenue_forecast_summary;
+      return {
+        id: report.report_id, type, status: "ready", created_at: new Date().toISOString(),
+        from: forecast.forecast_start_date ?? from, to: forecast.forecast_end_date ?? to,
+        summary: report.executive_summary, pdf, csv,
+      };
+    }),
 };

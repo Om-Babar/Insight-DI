@@ -1,0 +1,45 @@
+{
+  "level": "Statistical, Relational & Seasonality Evaluation",
+  "is_hard_gate": false,
+  "metrics": {
+    "seasonality_festival_lift_ratio": 1.732,
+    "marketing_spend_impression_correlation": 0.804,
+    "marketing_spend_clicks_correlation": 0.506,
+    "order_total_stats": {
+      "mean": 3625.51,
+      "median": 1971.98,
+      "std": 4791.37,
+      "min": 47.9,
+      "max": 73731.6,
+      "q25": 717.49,
+      "q75": 4625.15
+    },
+    "average_spend_by_customer_segment": {
+      "Budget / Price Sensitive": 135426.98,
+      "High Value": 453238.72,
+      "Loyal": 463847.74,
+      "Occasional": 74951.23,
+      "Regular": 179178.11
+    },
+    "rating_distribution_ks_test": {
+      "statistic": 0.0821,
+      "p_value": 0.0022
+    }
+  },
+  "advisory_checks": {
+    "seasonality_lift_achieved": {
+      "value": 1.732,
+      "threshold": 1.15,
+      "advisory_pass": true
+    },
+    "marketing_funnel_monotonicity": {
+      "spend_impressions_corr": 0.804,
+      "advisory_pass": true
+    },
+    "segment_spending_separation": {
+      "high_value_avg": 453238.72,
+      "budget_avg": 135426.98,
+      "advisory_pass": true
+    }
+  }
+}

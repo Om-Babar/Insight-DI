@@ -42,7 +42,8 @@ from app.schemas.chatbot import (
 )
 from app.services.llm_adapter import LLMAdapter
 from app.services.forecast_service import ForecastService
-from app.services.rca_service import RCAService, TreeSHAPService
+from app.services.rca_service import RCAService
+from app.services.adaptive import from_database
 from app.services.recommendation_service import PrescriptiveEngine, WhatIfSimulator
 from app.schemas.recommendations import WhatIfScenarioInput
 from app.services.analytics_service import AnalyticsService
@@ -105,6 +106,11 @@ class HybridGroundedChatbot:
     def detect_intent(query: str) -> str:
         """Route user query to appropriate source category and functional engine."""
         q_lower = query.lower()
+
+        if re.search(r"\b(sales|revenue)\b", q_lower) and re.search(
+            r"\bnext\s+(?:\d+\s*)?(?:days?|weeks?|months?|quarter|year)\b", q_lower
+        ) and not any(re.search(p, q_lower) for p in HybridGroundedChatbot.INTENT_KEYWORDS["what_if_simulation"]):
+            return "forecast"
 
         # Check for hybrid queries combining competitor or external with internal
         is_competitor = any(re.search(p, q_lower) for p in HybridGroundedChatbot.INTENT_KEYWORDS["competitor_intel"])
@@ -199,70 +205,41 @@ class HybridGroundedChatbot:
         # 2. PREDICTIVE FORECASTING, XGBOOST & TREESHAP (INTERNAL ENGINE)
         # ════════════════════════════════════════════════════════════════
         elif intent == "forecast":
-            sources_used.append("internal_business_data")
-            shap_exp = TreeSHAPService.explain_xgboost_forecast(db)
-            benchmarks = ForecastService.get_benchmark_comparison(db)
-
-            citations.append(DataFactCitation(
-                category="xgboost_forecast",
-                fact=f"Forecast for {shap_exp.target_date}: INR {shap_exp.prediction_value:,.2f} (Baseline expected: INR {shap_exp.base_value:,.2f}).",
-                source_table="orders, marketing, promotions",
-                source_type="internal_business_data",
-            ))
-
-            waterfall_md = "\n".join([
-                f"- **{w.feature}** (value: {w.feature_value}): {w.shap_value:+,.2f} INR impact ({w.impact_type.replace('_', ' ')})"
-                for w in shap_exp.waterfall_contributions[:3]
-            ])
-
-            bench_md = ", ".join([
-                f"{m.model_name}: R²={m.r2_score:.2f}, MAE=INR {m.mae:,.0f}"
-                for m in benchmarks.benchmarks
-            ])
-
-            local_reply_md = (
-                f"### Predictive Revenue Forecast & TreeSHAP Attribution\n\n"
-                f"Our **{shap_exp.model_name}** revenue forecast:\n\n"
-                f"- **Target Date ({shap_exp.target_date}) Prediction:** INR {shap_exp.prediction_value:,.2f}\n"
-                f"- **Historical Baseline Expected Value:** INR {shap_exp.base_value:,.2f}\n"
-                f"- **Model Performance Benchmark:** {bench_md}\n\n"
-                f"#### TreeSHAP Feature Attributions:\n{waterfall_md}\n\n"
-                f"**XAI Summary:** {shap_exp.natural_language_xai_summary}"
+            from fastapi import HTTPException
+            match = re.search(r"\b(\d+)?[\s-]*(day|week|month|quarter|year)s?\b", request.message.lower())
+            count = int(match[1] or 1) if match else 30
+            unit = match[2] if match else "day"
+            days = count * {"day": 1, "week": 7, "month": 30, "quarter": 90, "year": 360}[unit]
+            if days in (180, 360) and unit in ("month", "year"):
+                result = from_database(db, 90, scenario=True, months=days // 30)
+                amount, start, end = result["total"], result["start"], result["end"]
+                label = "Planning estimate beyond the tested 90 days"
+                drivers = result["drivers"]
+            elif days in (7, 30, 90):
+                result = from_database(db, days, scenario=True)
+                amount = result["total_projected_revenue"]
+                start, end = result["forecast_start_date"], result["forecast_end_date"]
+                label = result["model_name"]
+                drivers = result["contributions"]
+            else:
+                raise HTTPException(422, "Choose 7, 30 or 90 days, or 6 or 12 months.")
+            fact = f"{label} projects INR {amount:,.2f} in sales from {start} to {end}."
+            effects = sorted(drivers.items(), key=lambda pair: abs(pair[1]), reverse=True)
+            return ChatbotQueryResponse(
+                conversation_id=conv_id, detected_intent=intent,
+                reply=fact + " Largest model contributions in INR include " +
+                      ", ".join(f"{key} {value:+,.0f}" for key, value in effects[:3]) + ".",
+                llm_provider_used="adaptive", sources_used=["internal_business_data"],
+                data_citations=[DataFactCitation(category="forecast", fact=fact, source_table="orders, promotions")],
+                suggested_followups=["Forecast sales for 7 days", "Forecast revenue for 90 days"],
             )
-            context_blocks.append(local_reply_md)
-            followups = [
-                "Compare XGBoost with ARIMA and Random Forest benchmarks in detail.",
-                "How much does festival seasonality lift sales?",
-                "What if marketing budget is reduced next month?"
-            ]
 
-        # ════════════════════════════════════════════════════════════════
-        # 3. ROOT CAUSE ANALYSIS & DIAGNOSTICS (INTERNAL ENGINE)
-        # ════════════════════════════════════════════════════════════════
         elif intent == "root_cause":
             sources_used.append("internal_business_data")
-            rca = RCAService.run_root_cause_analysis(db, metric="daily_revenue", lookback_days=14)
-            for f in rca.contributing_factors[:2]:
-                citations.append(DataFactCitation(
-                    category=f.category,
-                    fact=f.evidence,
-                    source_table=f"{f.category}_warehouse",
-                    source_type="internal_business_data",
-                ))
-
-            factors_md = "\n".join([
-                f"- **{f.factor_name.replace('_', ' ').title()}** ({f.category.title()}): {f.impact_pct}% contribution. Evidence: *{f.evidence}*"
-                for f in rca.contributing_factors
-            ])
-
-            local_reply_md = (
-                f"### Root Cause Diagnostic Report (Reference Date: {rca.analysis_date})\n\n"
-                f"Empirical diagnostic engine identified a **{rca.anomaly.percent_change:+.1f}% {rca.anomaly.status.replace('_', ' ')}** in `{rca.metric}` "
-                f"(Baseline: INR {rca.anomaly.baseline_value:,.2f} → Current: INR {rca.anomaly.current_value:,.2f}).\n\n"
-                f"#### Quantified Contributing Factors:\n{factors_md}\n\n"
-                f"**Root Cause Summary:** {rca.root_cause_summary}\n\n"
-                f"**Recommended Focus:** {rca.recommended_focus_area}"
-            )
+            rca = RCAService.run_root_cause_analysis(db, metric="daily_revenue", lookback_days=14).legacy
+            citations.append(DataFactCitation(category="orders",fact=rca.root_cause_summary,source_table="orders"))
+            local_reply_md = "\n".join(["Root Cause Diagnostic", rca.root_cause_summary, *rca.data_evidence_points,
+                                        "These are measured changes. Causes require further investigation."])
             context_blocks.append(local_reply_md)
             followups = [
                 "Which specific SKUs are currently out of stock?",

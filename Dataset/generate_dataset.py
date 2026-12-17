@@ -57,8 +57,8 @@ def main():
         cust_cnt = 5000
         prod_cnt = 500
         ord_cnt = 100000
-        out_dir = Path("output/final")
-        version = "v1.0.0"
+        out_dir = Path("output/final_v2")
+        version = "v2.0.0"
     else:
         cust_cnt = args.customers or 100
         prod_cnt = args.products or 50
@@ -76,6 +76,8 @@ def main():
     if args.output_dir:
         out_dir = Path(args.output_dir)
 
+    if out_dir.resolve() == (Path(__file__).resolve().parent / "output/final").resolve():
+        parser.error("The original simulation is archived. Choose another output directory.")
     config = DatasetConfig(
         random_seed=args.seed,
         generator_version=version,

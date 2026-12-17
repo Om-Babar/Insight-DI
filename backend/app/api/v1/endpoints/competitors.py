@@ -13,7 +13,11 @@ from app.schemas.competitors import (
 )
 from app.services.competitor_service import CompetitorService
 
+from app.watch import router as watch_router
 router = APIRouter()
+router.include_router(watch_router)
+from app.competitive_summary import router as summary_router
+router.include_router(summary_router)
 
 
 @router.get(
@@ -50,11 +54,7 @@ def scrape_competitors(
     payload: ScrapeRequest,
     db: Session = Depends(get_db),
 ):
-    """
-    Scrape Amazon India and Flipkart for competitor product listings based on
-    internal product IDs or free-text keywords. Results are automatically matched
-    to the internal catalog and persisted in the competitors table.
-    """
+    """Collect marketplace snapshots independently from simulation data."""
     result = CompetitorService.run_live_scrape(db, payload)
     return APIResponse(
         success=True,
@@ -130,3 +130,9 @@ def get_competitor_alerts(db: Session = Depends(get_db)):
         message=f"Generated {result.total_alerts} alerts ({result.high_priority} high-priority).",
         data=result,
     )
+
+@router.get("/observations")
+def observations(db: Session = Depends(get_db)):
+    from app.services.marketplace import recent
+    from app.services.competitor_service import ApifyClient
+    return {"data": {"configured": ApifyClient.is_configured(), "items": recent(db)}}

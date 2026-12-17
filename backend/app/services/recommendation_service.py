@@ -120,7 +120,7 @@ class PrescriptiveEngine:
                 ROUND(SUM(spend), 2) as total_spend,
                 ROUND(SUM(clicks), 2) as total_clicks,
                 ROUND(SUM(conversions), 2) as total_conversions,
-                ROUND(SUM(conversions) / MAX(1.0, SUM(clicks)) * 100, 2) as cvr_pct
+                ROUND(SUM(conversions) / (CASE WHEN SUM(clicks) > 0 THEN SUM(clicks) * 1.0 ELSE 1.0 END) * 100, 2) as cvr_pct
             FROM marketing
             GROUP BY channel
             ORDER BY cvr_pct DESC

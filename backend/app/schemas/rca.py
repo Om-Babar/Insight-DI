@@ -18,9 +18,9 @@ class MetricAnomaly(BaseModel):
     period_current: str
     period_baseline: str
     current_value: float
-    baseline_value: float
-    absolute_change: float
-    percent_change: float
+    baseline_value: Optional[float]
+    absolute_change: Optional[float]
+    percent_change: Optional[float]
     status: str = Field(..., description="'critical_drop', 'moderate_drop', 'stable', 'surge'")
 
 
@@ -85,9 +85,9 @@ class InvestigationSummary(BaseModel):
     metric_label: str
     unit: str  # "currency", "number", "percent"
     current_value: float
-    previous_value: float
-    absolute_change: float
-    percent_change: float
+    previous_value: Optional[float]
+    absolute_change: Optional[float]
+    percent_change: Optional[float]
     severity: str  # "critical_drop", "moderate_drop", "stable", "positive_lift", "surge"
     period_current_label: str
     period_previous_label: str
@@ -127,11 +127,11 @@ class FinancialImpactBreakdown(BaseModel):
     is_additive_waterfall: bool
     title: str
     subtitle: str
-    baseline_value: float
+    baseline_value: Optional[float]
     final_value: float
-    total_change: float
+    total_change: Optional[float]
     steps: List[WaterfallStep]
-    unexplained_residual: float
+    unexplained_residual: Optional[float]
     reconciliation_verified: bool
     reconciliation_note: str
 
@@ -140,11 +140,11 @@ class BreakdownItem(BaseModel):
     id: str
     name: str
     secondary_info: Optional[str] = None
-    current_val: float
-    previous_val: float
-    abs_change: float
-    pct_change: float
-    share_pct: float
+    current_val: Optional[float]
+    previous_val: Optional[float]
+    abs_change: Optional[float]
+    pct_change: Optional[float]
+    share_pct: Optional[float]
     status: Optional[str] = None
 
 
@@ -156,13 +156,18 @@ class BusinessImpactBreakdown(BaseModel):
 
 
 class DailyAnomalyItem(BaseModel):
+    method: str
+    mad: Optional[float]
+    robust_z: Optional[float]
+    isolation_score: Optional[float]
+    signals: List[str]
     date: str
     day_name: str
     actual: float
     expected: float
     deviation_abs: float
-    deviation_pct: float
-    is_anomaly: bool
+    deviation_pct: Optional[float]
+    is_anomaly: Optional[bool]
     severity: str  # "critical", "warning", "normal"
     flag: Optional[float] = None
     related_events_count: int = 0
@@ -216,5 +221,6 @@ class ComprehensiveRCAResponse(BaseModel):
     unusual_activity: List[DailyAnomalyItem]
     event_timeline: List[TimelineEventItem]
     next_steps: List[NextStepItem]
-    advanced_analysis: AdvancedAnalysis
+    metrics: Dict[str, Dict[str, Optional[float]]]
+    advanced_analysis: Optional[AdvancedAnalysis]
     legacy: RCAResult

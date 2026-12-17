@@ -1,0 +1,28 @@
+promotion_id,promotion_name,start_date,end_date,discount_pct,promotion_type,festival
+PROM001,Republic Day Sale,2021-01-20,2021-01-26,23.6,National Event,republic_day
+PROM002,Holi Festival Sale,2021-03-20,2021-03-25,13.4,Cultural Festival,holi
+PROM003,Independence Day Big Freedom Sale,2021-08-09,2021-08-15,22.3,National Event,independence_day
+PROM004,Raksha Bandhan Special,2021-08-14,2021-08-19,22.6,Cultural Festival,raksha_bandhan
+PROM005,Navratri & Dussehra Mahotsav Sale,2021-10-03,2021-10-12,24.7,Major Festival,navratri_dussehra
+PROM006,Diwali Grand Festival Sale,2021-10-25,2021-11-03,28.0,Major Festival Peak,diwali
+PROM007,Year-End Clearance & New Year Bash,2021-12-24,2021-12-31,27.5,Seasonal Clearance,year_end
+PROM008,Republic Day Sale,2022-01-20,2022-01-26,21.1,National Event,republic_day
+PROM009,Holi Festival Sale,2022-03-20,2022-03-25,17.8,Cultural Festival,holi
+PROM010,Independence Day Big Freedom Sale,2022-08-09,2022-08-15,22.6,National Event,independence_day
+PROM011,Raksha Bandhan Special,2022-08-14,2022-08-19,20.7,Cultural Festival,raksha_bandhan
+PROM012,Navratri & Dussehra Mahotsav Sale,2022-10-03,2022-10-12,24.8,Major Festival,navratri_dussehra
+PROM013,Diwali Grand Festival Sale,2022-10-25,2022-11-03,32.3,Major Festival Peak,diwali
+PROM014,Year-End Clearance & New Year Bash,2022-12-24,2022-12-31,22.7,Seasonal Clearance,year_end
+PROM015,Republic Day Sale,2023-01-20,2023-01-26,22.6,National Event,republic_day
+PROM016,Holi Festival Sale,2023-03-20,2023-03-25,16.6,Cultural Festival,holi
+PROM017,Independence Day Big Freedom Sale,2023-08-09,2023-08-15,26.4,National Event,independence_day
+PROM018,Raksha Bandhan Special,2023-08-14,2023-08-19,18.9,Cultural Festival,raksha_bandhan
+PROM019,Navratri & Dussehra Mahotsav Sale,2023-10-03,2023-10-12,21.4,Major Festival,navratri_dussehra
+PROM020,Diwali Grand Festival Sale,2023-10-25,2023-11-03,32.4,Major Festival Peak,diwali
+PROM021,Year-End Clearance & New Year Bash,2023-12-24,2023-12-31,22.8,Seasonal Clearance,year_end
+PROM022,Summer Special Flash Sale,2021-05-18,2021-05-22,16.4,Flash Sale,summer_sale
+PROM023,Monsoon Mega Savings,2021-07-12,2021-07-16,20.5,Flash Sale,monsoon_sale
+PROM024,Summer Special Flash Sale,2022-05-18,2022-05-22,16.9,Flash Sale,summer_sale
+PROM025,Monsoon Mega Savings,2022-07-12,2022-07-16,20.9,Flash Sale,monsoon_sale
+PROM026,Summer Special Flash Sale,2023-05-18,2023-05-22,17.3,Flash Sale,summer_sale
+PROM027,Monsoon Mega Savings,2023-07-12,2023-07-16,17.9,Flash Sale,monsoon_sale

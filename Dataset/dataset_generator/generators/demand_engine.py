@@ -17,7 +17,7 @@ import pandas as pd
 
 from dataset_generator.config.parameters import DatasetConfig
 from dataset_generator.config.categories import PRODUCT_CATEGORIES
-from dataset_generator.config.festivals import VERIFIED_FESTIVAL_CALENDAR_2024
+from dataset_generator.config.festivals import campaign_calendar
 
 
 class DemandEngine:
@@ -41,7 +41,7 @@ class DemandEngine:
         
         # Pre-process festival calendar lookup by date
         self.festival_by_date = {}
-        for fest in VERIFIED_FESTIVAL_CALENDAR_2024:
+        for fest in campaign_calendar(config):
             s_dt = datetime.date.fromisoformat(fest["sale_start"])
             e_dt = datetime.date.fromisoformat(fest["sale_end"])
             cur = s_dt

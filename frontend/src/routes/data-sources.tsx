@@ -181,6 +181,7 @@ function DataSources() {
 
       <section id="snapshot-preview" className="surface mb-6 space-y-3 border border-border p-5">
         <h2 className="font-semibold">Import a business snapshot</h2>
+        <p className="text-xs text-muted-foreground">Saved products automatically queue Amazon and Flipkart price checks through Apify. Searches are shared by product type and can cost up to US$0.10 each. <a className="underline" href="/competition">View discovery progress</a></p>
         <p className="text-sm text-muted-foreground">
           Upload one or more tables in any order. Related rows link automatically when their dependencies arrive. Use files
           as CSV, XLSX or JSON files. Include crosswalk.csv if customer or product IDs differ.
@@ -271,6 +272,11 @@ function DataSources() {
               </details>
             ))}
           </div>
+          {report.inventory_audit?.basis && <p className="rounded-md border p-3">
+            Inventory basis: {report.inventory_audit.basis.replace("_", " ")} units by order date.
+            Stock deductions: {report.inventory_audit.inventory_units.toLocaleString()} | Delivered: {report.inventory_audit.delivered_units.toLocaleString()} |
+            Unmatched product-days: {report.inventory_audit.mismatches.toLocaleString()}
+          </p>}
           {report.warnings.map(w => <p key={w} className="flex gap-2"><AlertTriangle className="size-4 shrink-0" />{w}</p>)}
           {!report.committed && <>
             <p>Import adds new records. Matching rows are skipped. Conflicting rows are quarantined.</p>

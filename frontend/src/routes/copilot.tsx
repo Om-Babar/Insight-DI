@@ -18,7 +18,7 @@ export const Route = createFileRoute("/copilot")({
   component: Copilot,
 });
 
-const suggestions = ["Why did revenue drop last week?", "Which products should I restock?", "Am I priced higher than Amazon?", "What should I focus on this month?"];
+const suggestions = ["Forecast sales for 30 days", "Why did revenue drop last week?", "Which products should I restock?", "Am I priced higher than Amazon?", "What should I focus on this month?"];
 type Msg = { role: "user"; text: string } | { role: "ai"; a: CopilotAnswer } | { role: "error"; text: string };
 
 function Copilot() {

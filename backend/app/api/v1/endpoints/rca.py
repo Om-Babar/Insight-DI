@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Optional, Union
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
@@ -23,24 +24,13 @@ def run_root_cause_analysis(
     filter_segment: Optional[str] = Query(None, description="Filter by customer segment"),
     db: Session = Depends(get_db),
 ):
-    """
-    Execute comprehensive, business-first Root Cause Analysis (RCA).
-    Evaluates:
-      1. Investigation Summary (Baseline, Current, Absolute, % change, Severity)
-      2. Factor cards with evidence classification (Inventory, Competition, Marketing, Discounts, Operations)
-      3. Reconciled Financial Impact Waterfall & Residuals
-      4. Business breakdowns (Products, Categories, Channels, Customer Segments)
-      5. Statistically defensible Anomaly Detection (MAD)
-      6. Verified Related Event Timeline
-      7. Actionable next steps with context-preserving links
-      8. Advanced ML & TreeSHAP XAI explainability
-    """
+    """Measured period comparison and order-cohort reconciliation."""
     try:
         result = RCAService.run_root_cause_analysis(
             db=db,
             metric=metric,
             target_date=target_date,
-            lookback_days=lookback_days or 14,
+            lookback_days=lookback_days,
             period=period,
             start_date=start_date,
             end_date=end_date,
@@ -54,6 +44,10 @@ def run_root_cause_analysis(
             message=f"Root cause analysis completed for {metric}.",
             data=result,
         )
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"RCA evaluation failed: {str(e)}")
 
@@ -77,5 +71,43 @@ def get_shap_forecast_explanation(
             message="TreeSHAP explanations computed successfully.",
             data=explanation,
         )
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"TreeSHAP calculation failed: {str(e)}")
+
+@router.get("/options")
+def options(db: Session = Depends(get_db)):
+    from sqlalchemy import text
+    return {key:list(db.scalars(text(f"SELECT DISTINCT {column} FROM {table} WHERE {column} IS NOT NULL AND {column}<>'' ORDER BY 1")))
+            for key,column,table in [("categories","category","products"),("channels","channel","orders"),
+                                     ("segments","customer_segment","customers")]}
+
+@router.get("/discovery")
+def discovery(day: date, metric: str = "revenue", filter_product_id: Optional[str] = None,
+              filter_category: Optional[str] = None, filter_channel: Optional[str] = None,
+              filter_segment: Optional[str] = None, drill: Optional[str] = None,
+              key: Optional[str] = None, db: Session = Depends(get_db)):
+    from app.services.rca_discovery import discover
+    filters = dict(product_id=filter_product_id, category=filter_category,
+                   channel=filter_channel, customer_segment=filter_segment)
+    try:
+        return {"data": discover(db, day, metric, filters, drill, key)}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.post("/summary")
+def sales_summary(day: date, db: Session = Depends(get_db)):
+    from app.services.rca_discovery import discover
+    from app.services.rca_summary import summarize
+    try:
+        report = discover(db, day, "revenue", {})
+        if not report.get("reasons") or not report.get("model"):
+            raise ValueError("Both business and model evidence are required.")
+        db.rollback()  # Release the read transaction before external inference.
+        return {"data": summarize(report)}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc

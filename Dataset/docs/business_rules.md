@@ -95,3 +95,13 @@ For an order $o$:
 $$\text{Order Revenue}_{o} = \sum_{i \in \text{Items}(o)} \text{Revenue}_{i}$$
 $$\text{Order Cost}_{o} = \sum_{i \in \text{Items}(o)} \text{Cost}_{i}$$
 $$\text{Net Realized Revenue}_{o} = \begin{cases} \text{Order Revenue}_{o} - \text{refund\_amount}_{o} & \text{if Returned} \\ \text{Order Revenue}_{o} & \text{otherwise} \end{cases}$$
+
+### Inventory timing for new simulations
+
+Cancelled orders never consume stock. Pending orders reserve stock. Returned
+orders consume stock on the order date. Issued units come back at the end of
+the return date, before the reorder decision. Only in-period receipts count.
+The simulator assumes all returned items are resellable. The existing
+restocked_units column combines customer returns and supplier receipts.
+The archived output/final CSVs retain their historical checkout-based rules.
+New final runs default to output/final_v2.

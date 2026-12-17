@@ -22,7 +22,9 @@ class CustomerSegmentationResponse(BaseModel):
 
 
 class ForecastPredictionPoint(BaseModel):
+    festivals: Dict[str, float] = Field(default_factory=dict)
     date: date
+    contributions: Dict[str, float] = Field(default_factory=dict)
     predicted_value: float
     lower_bound: float
     upper_bound: float
@@ -49,17 +51,22 @@ class BusinessForecastInsight(BaseModel):
 
 
 class RevenueForecastRequest(BaseModel):
+    festival_scenario: bool = True
+    as_of: Optional[date] = None
     horizon_days: int = Field(30, ge=7, le=90)
-    model_type: str = Field("xgboost", pattern="^(auto|xgboost|random_forest|arima)$")
+    model_type: str = Field("xgboost", pattern="^(simulation|adaptive|auto|xgboost|random_forest|arima)$")
 
 
 class RevenueForecastResponse(BaseModel):
+    comparison: Optional[Dict[str, Any]] = None
     model_name: str
     horizon_days: int
+    contributions: Dict[str, float] = Field(default_factory=dict)
+    scheduled_promotions: int = 0
     total_projected_revenue: float
-    previous_period_revenue: float = 0.0
-    expected_change_pct: float = 0.0
-    expected_change_abs: float = 0.0
+    previous_period_revenue: Optional[float] = None
+    expected_change_pct: Optional[float] = None
+    expected_change_abs: Optional[float] = None
     total_lower_bound: float = 0.0
     total_upper_bound: float = 0.0
     forecast: List[ForecastPredictionPoint]

@@ -13,7 +13,7 @@ from reportlab.lib import colors
 from app.schemas.chatbot import ReportGenerateRequest, BusinessReportData
 from app.services.rca_service import RCAService
 from app.services.recommendation_service import PrescriptiveEngine
-from app.services.forecast_service import ForecastService
+from app.services.adaptive import from_database
 
 
 class ReportGeneratorService:
@@ -39,22 +39,32 @@ class ReportGeneratorService:
             "active_customers": kpi_row.total_customers if kpi_row else 0,
         }
 
-        # 2. Forecast Summary
-        models, metrics, _ = ForecastService.train_and_evaluate_models(db)
-        xgb_metric = metrics.get("xgboost")
-        forecast_dict = {
-            "primary_model": "XGBoost Regressor",
-            "r2_score": xgb_metric.r2_score if xgb_metric else 0.88,
-            "mae_inr": xgb_metric.mae if xgb_metric else 0.0,
-            "relative_error_pct": xgb_metric.relative_error_pct if xgb_metric else 0.0,
-        }
+        forecast_dict = {}
+        forecast_text = ""
+        if request.include_forecast or request.forecast_only:
+            result = from_database(db, request.horizon_days, scenario=True)
+            forecast_dict = {key: result[key] for key in (
+                "model_name", "forecast_start_date", "forecast_end_date",
+                "total_projected_revenue", "total_lower_bound", "total_upper_bound",
+            )}
+            forecast_text = (
+                f"{result['model_name']} projects INR {result['total_projected_revenue']:,.2f} "
+                f"from {result['forecast_start_date']} to {result['forecast_end_date']}. "
+                f"Estimated range INR {result['total_lower_bound']:,.2f} to {result['total_upper_bound']:,.2f}. "
+            )
+        if request.forecast_only:
+            return BusinessReportData(
+                report_id=report_id, generated_at=now_str, title="Sales forecast",
+                executive_summary=forecast_text, revenue_forecast_summary=forecast_dict,
+                kpi_scorecard={}, root_cause_findings={}, strategic_recommendations=[], competitive_overview={},
+            )
 
         # 3. RCA Findings
-        rca = RCAService.run_root_cause_analysis(db)
+        rca = RCAService.run_root_cause_analysis(db).legacy
         rca_dict = {
             "status": rca.anomaly.status,
             "pct_change": rca.anomaly.percent_change,
-            "primary_cause": rca.contributing_factors[0].factor_name if rca.contributing_factors else "None",
+            "primary_cause": rca.contributing_factors[0].factor_name if rca.contributing_factors else "Not established",
             "summary": rca.root_cause_summary,
         }
 
@@ -94,9 +104,8 @@ class ReportGeneratorService:
         exec_summary = (
             f"InsightDI Executive Report: Enterprise operations generated INR {kpi_dict['total_revenue_inr']:,.2f} "
             f"across {kpi_dict['total_orders']:,} orders. "
-            f"Algorithmic diagnostic evaluation identified {rca_dict['status']} ({rca_dict['pct_change']:+.1f}%) "
-            f"primarily driven by {rca_dict['primary_cause'].replace('_', ' ')}. "
-            f"Predictive XGBoost modeling forecasts robust seasonal demand with an R2 of {forecast_dict['r2_score']}. "
+            f"{rca_dict['summary']} "
+            f"{forecast_text}"
             f"Prioritizing the top {len(recs_list)} prescriptive recommendations is estimated to deliver substantial margin recovery."
         )
 
@@ -162,6 +171,10 @@ class ReportGeneratorService:
         elements.append(Paragraph("Executive Summary", h2_style))
         elements.append(Paragraph(data.executive_summary, body_style))
         elements.append(Spacer(1, 10))
+
+        if not data.kpi_scorecard:
+            doc.build(elements)
+            return buffer.getvalue()
 
         # KPI Scorecard Table
         elements.append(Paragraph("Core Business Scorecard", h2_style))

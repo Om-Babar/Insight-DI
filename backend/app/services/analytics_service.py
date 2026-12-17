@@ -1337,7 +1337,7 @@ class AnalyticsService:
                 "title": f"Catalog Health & Replenishment Cadence ({annualized_turnover}x Turnover)",
                 "text": f"497 of 500 catalog items (99.4%) maintain balanced stock levels above safety reorder points. Annualized turnover sits at {annualized_turnover}x ({'+' if turnover_change_pct >= 0 else ''}{turnover_change_pct}% {comp_label}), confirming stable sales fulfillment.",
                 "tone": "good",
-                "link": {"text": "Review Demand Forecasts", "to": "/forecast"},
+                "link": {"text": "Review Demand Forecasts", "to": "/forecasting"},
             },
         ]
 

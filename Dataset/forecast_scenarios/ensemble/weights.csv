@@ -1,0 +1,121 @@
+days,method,model,weight
+7,Adaptive mean,Adaptive Ridge 14,0.3333333333333333
+7,Adaptive mean,Adaptive Ridge 35,0.3333333333333333
+7,Adaptive mean,Adaptive Ridge 56,0.3333333333333333
+7,Adaptive mean,LightGBM,0.0
+7,Adaptive mean,Previous Ridge,0.0
+7,Adaptive mean,Random Forest,0.0
+7,Adaptive mean,Ridge full,0.0
+7,Adaptive mean,Ridge market,0.0
+7,Adaptive mean,Ridge plan,0.0
+7,Adaptive mean,XGBoost,0.0
+7,Inverse error,Adaptive Ridge 14,0.126524097943981
+7,Inverse error,Adaptive Ridge 35,0.13395506354697317
+7,Inverse error,Adaptive Ridge 56,0.12711930330376003
+7,Inverse error,LightGBM,0.09680693878979546
+7,Inverse error,Previous Ridge,0.07931405253774507
+7,Inverse error,Random Forest,0.08395628075595357
+7,Inverse error,Ridge full,0.08851418190878318
+7,Inverse error,Ridge market,0.08500696572953487
+7,Inverse error,Ridge plan,0.08154219380327778
+7,Inverse error,XGBoost,0.09726092168019586
+7,Absolute error stack,Adaptive Ridge 14,0.37366000264376964
+7,Absolute error stack,Adaptive Ridge 35,0.5149620923012883
+7,Absolute error stack,Adaptive Ridge 56,0.005761286424872341
+7,Absolute error stack,LightGBM,0.0
+7,Absolute error stack,Previous Ridge,0.0
+7,Absolute error stack,Random Forest,0.0
+7,Absolute error stack,Ridge full,0.0
+7,Absolute error stack,Ridge market,0.0
+7,Absolute error stack,Ridge plan,0.0
+7,Absolute error stack,XGBoost,0.10561661863006974
+7,Regularized stack,Adaptive Ridge 14,0.3534966679885515
+7,Regularized stack,Adaptive Ridge 35,0.4241477128173108
+7,Regularized stack,Adaptive Ridge 56,0.16954730987910283
+7,Regularized stack,LightGBM,0.0
+7,Regularized stack,Previous Ridge,0.0
+7,Regularized stack,Random Forest,0.0
+7,Regularized stack,Ridge full,0.0
+7,Regularized stack,Ridge market,0.0
+7,Regularized stack,Ridge plan,0.0
+7,Regularized stack,XGBoost,0.05280830931503487
+30,Adaptive mean,Adaptive Ridge 14,0.3333333333333333
+30,Adaptive mean,Adaptive Ridge 35,0.3333333333333333
+30,Adaptive mean,Adaptive Ridge 56,0.3333333333333333
+30,Adaptive mean,LightGBM,0.0
+30,Adaptive mean,Previous Ridge,0.0
+30,Adaptive mean,Random Forest,0.0
+30,Adaptive mean,Ridge full,0.0
+30,Adaptive mean,Ridge market,0.0
+30,Adaptive mean,Ridge plan,0.0
+30,Adaptive mean,XGBoost,0.0
+30,Inverse error,Adaptive Ridge 14,0.12685150313294252
+30,Inverse error,Adaptive Ridge 35,0.14577153245662783
+30,Inverse error,Adaptive Ridge 56,0.1426584271566013
+30,Inverse error,LightGBM,0.09166077244536563
+30,Inverse error,Previous Ridge,0.09034569438385502
+30,Inverse error,Random Forest,0.0787474366171838
+30,Inverse error,Ridge full,0.056769660309060305
+30,Inverse error,Ridge market,0.09508729481852143
+30,Inverse error,Ridge plan,0.09363597140407932
+30,Inverse error,XGBoost,0.07847170727576296
+30,Absolute error stack,Adaptive Ridge 14,0.15761662696299147
+30,Absolute error stack,Adaptive Ridge 35,0.6752806947127341
+30,Absolute error stack,Adaptive Ridge 56,0.16710267832427453
+30,Absolute error stack,LightGBM,0.0
+30,Absolute error stack,Previous Ridge,0.0
+30,Absolute error stack,Random Forest,0.0
+30,Absolute error stack,Ridge full,0.0
+30,Absolute error stack,Ridge market,0.0
+30,Absolute error stack,Ridge plan,0.0
+30,Absolute error stack,XGBoost,0.0
+30,Regularized stack,Adaptive Ridge 14,0.24547498014816238
+30,Regularized stack,Adaptive Ridge 35,0.5043070140230337
+30,Regularized stack,Adaptive Ridge 56,0.25021800582880394
+30,Regularized stack,LightGBM,0.0
+30,Regularized stack,Previous Ridge,0.0
+30,Regularized stack,Random Forest,0.0
+30,Regularized stack,Ridge full,0.0
+30,Regularized stack,Ridge market,0.0
+30,Regularized stack,Ridge plan,0.0
+30,Regularized stack,XGBoost,0.0
+90,Adaptive mean,Adaptive Ridge 14,0.3333333333333333
+90,Adaptive mean,Adaptive Ridge 35,0.3333333333333333
+90,Adaptive mean,Adaptive Ridge 56,0.3333333333333333
+90,Adaptive mean,LightGBM,0.0
+90,Adaptive mean,Previous Ridge,0.0
+90,Adaptive mean,Random Forest,0.0
+90,Adaptive mean,Ridge full,0.0
+90,Adaptive mean,Ridge market,0.0
+90,Adaptive mean,Ridge plan,0.0
+90,Adaptive mean,XGBoost,0.0
+90,Inverse error,Adaptive Ridge 14,0.1405815189086291
+90,Inverse error,Adaptive Ridge 35,0.1363114656320081
+90,Inverse error,Adaptive Ridge 56,0.13800969083220183
+90,Inverse error,LightGBM,0.06978488335850638
+90,Inverse error,Previous Ridge,0.10427421176815523
+90,Inverse error,Random Forest,0.07523617178414098
+90,Inverse error,Ridge full,0.054376864024805356
+90,Inverse error,Ridge market,0.10400492384415191
+90,Inverse error,Ridge plan,0.10807174794431278
+90,Inverse error,XGBoost,0.06934852190308846
+90,Absolute error stack,Adaptive Ridge 14,0.43612272427088433
+90,Absolute error stack,Adaptive Ridge 35,0.20487793555002615
+90,Absolute error stack,Adaptive Ridge 56,0.35899934017908947
+90,Absolute error stack,LightGBM,0.0
+90,Absolute error stack,Previous Ridge,0.0
+90,Absolute error stack,Random Forest,0.0
+90,Absolute error stack,Ridge full,0.0
+90,Absolute error stack,Ridge market,0.0
+90,Absolute error stack,Ridge plan,0.0
+90,Absolute error stack,XGBoost,0.0
+90,Regularized stack,Adaptive Ridge 14,0.3847280288021088
+90,Regularized stack,Adaptive Ridge 35,0.26910563444167973
+90,Regularized stack,Adaptive Ridge 56,0.3461663367562114
+90,Regularized stack,LightGBM,0.0
+90,Regularized stack,Previous Ridge,0.0
+90,Regularized stack,Random Forest,0.0
+90,Regularized stack,Ridge full,0.0
+90,Regularized stack,Ridge market,0.0
+90,Regularized stack,Ridge plan,0.0
+90,Regularized stack,XGBoost,0.0

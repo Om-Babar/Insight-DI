@@ -1,3 +1,4 @@
+import { Watchlist } from "@/components/Watchlist";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
@@ -75,7 +76,10 @@ export const Route = createFileRoute("/competition")({
 
 function Competition() {
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["competition"], queryFn: api.competition });
+  const [history, setHistory] = useState(false);
+  const [keyword, setKeyword] = useState("");
+  const live = useQuery({ queryKey: ["marketplace-observations"], queryFn: api.observations });
+  const q = useQuery({ queryKey: ["competition"], queryFn: api.competition, enabled: history });
   const [sku, setSku] = useState<string | null>(null);
 
   // Filters & Sorting state
@@ -85,12 +89,15 @@ function Competition() {
   const [sortBy, setSortBy] = useState<"name" | "price" | "gap" | "rating">("gap");
   const [sortAsc, setSortAsc] = useState(false);
 
+  const quota = useQuery({queryKey:["collection-status"], queryFn:api.collectionStatus, refetchInterval:15000});
+  const paused = !quota.data || !!quota.data.retry_at;
   const refresh = useMutation({
+    onSettled: () => { void quota.refetch(); },
     mutationFn: api.refreshCompetition,
-    onSuccess: (res: any) => {
-      const msg = res?.message || "Marketplace collection triggered";
-      toast.success(msg);
-      qc.invalidateQueries({ queryKey: ["competition"] });
+    onSuccess: (result) => {
+      if (result.saved) toast.success(`Saved ${result.saved} marketplace listings`);
+      else toast.warning("No valid listings returned. Previous observations are unchanged.");
+      qc.invalidateQueries({ queryKey: ["marketplace-observations"] });
     },
     onError: (e) => toast.error((e as Error).message),
   });
@@ -99,21 +106,57 @@ function Competition() {
     <>
       <PageHeader
         title="Competitive Intelligence"
-        description="Monitor competitor pricing, stock availability, and ratings on Amazon.in and Flipkart to identify market risks and demand opportunities."
-        actions={
-          <Button
-            onClick={() => refresh.mutate()}
-            disabled={refresh.isPending}
-            className="flex items-center gap-2"
-          >
-            <RefreshCw
-              className={refresh.isPending ? "size-4 animate-spin" : "size-4"}
-            />
-            {refresh.isPending ? "Refreshing prices..." : "Refresh prices"}
-          </Button>
-        }
+        description="Collect Amazon India and Flipkart listings. Live observations are separate from historical simulation data."
+        actions={<Button variant="outline" onClick={() => setHistory(!history)}>
+          {history ? "Show live marketplace" : "View simulation"}
+        </Button>}
       />
-
+      {!history && <>
+        <div role="status" className="rounded-lg border p-3 text-sm mb-3">
+          {quota.data ? <>{quota.data.total}/24 collections used in the last 24 hours. {quota.data.retry_at
+            ? "Next manual check available "+new Date(quota.data.retry_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST. Saved prices remain available."
+            : "Manual checks available."}</> : quota.isError ? "Unable to check collection availability." : "Checking availability…"}
+        </div>
+        <Watchlist paused={paused || refresh.isPending} onChecked={()=>{void quota.refetch();void live.refetch()}} />
+      </>}
+      {!history && <section className="surface p-5 space-y-4">
+        <form className="flex flex-wrap gap-3" onSubmit={e => {
+          e.preventDefault();
+          if (keyword.trim() && !paused && !refresh.isPending && live.data?.configured) refresh.mutate(keyword.trim());
+        }}>
+          <Input aria-label="Marketplace keyword" className="max-w-md" placeholder="Product name or model, e.g. wireless earbuds"
+            maxLength={150} value={keyword} onChange={e => setKeyword(e.target.value)} />
+          <Button disabled={paused || !keyword.trim() || refresh.isPending || !live.data?.configured}>
+            <RefreshCw className={refresh.isPending ? "size-4 animate-spin" : "size-4"} />
+            {refresh.isPending ? "Collecting listings..." : "Collect prices"}
+          </Button>
+        </form>
+        <p className="text-xs text-muted-foreground">Up to 3 listings per marketplace, capped at US$0.10 per search. One search per minute, up to 10 manual checks per rolling day. Repeat searches update today's snapshot.</p>
+        {refresh.data?.scrape_results.map(r => <p className="text-sm" key={r.platform}>{r.platform} &middot; {r.error || `${r.items_found} valid listings`}</p>)}
+        <QueryState q={live}>{data => <>
+          {!data.configured && <p>Apify credentials are unavailable.</p>}
+          <h2 className="font-semibold">Recent marketplace observations</h2>
+          <p className="text-xs text-muted-foreground">Latest 100 daily snapshots. Search results have yet to be matched to catalog products. A dash means the marketplace did not provide the field.</p>
+          {!data.items.length ? <p>No observations yet.</p> : <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead><tr>{["Listing","Price","MRP","Discount","Rating","Reviews","Stock","Delivery","Seller","Collected"].map(c =>
+                <th className="p-3" key={c}>{c}</th>)}</tr></thead>
+              <tbody>{data.items.map(row => <tr key={row.product_url+row.scraped_at} className="border-t">
+                <td className="p-3 min-w-64 max-w-sm">
+                  <div className="text-xs text-muted-foreground capitalize">{row.platform} &middot; {row.brand} &middot; {row.keyword}</div>
+                  <a className="hover:underline text-analytics line-clamp-2" href={row.product_url} target="_blank" rel="noopener noreferrer">{row.product_title}</a>
+                </td>
+                {[fmt(row.price,"currency",false), row.original_price == null ? "-" : fmt(row.original_price,"currency",false),
+                  row.discount_pct || row.original_price ? row.discount_pct+"%" : "-", row.rating ?? "-", row.review_count ?? "-",
+                  row.stock_status, row.delivery_charge == null ? "-" : fmt(row.delivery_charge,"currency",false),
+                  row.seller ?? "-", new Date(row.scraped_at).toLocaleString("en-IN")].map((v,i) =>
+                  <td className="p-3 whitespace-nowrap" key={i}>{v}</td>)}
+              </tr>)}</tbody>
+            </table>
+          </div>}
+        </>}</QueryState>
+      </section>}
+      {history && <><p className="mb-4 text-sm">Simulation only. Marketplace labels below represent sample competitors, not current offers.</p>
       <QueryState q={q} empty={(d) => !d.products?.length}>
         {(d) => {
           const products = d.products || [];
@@ -967,7 +1010,7 @@ function Competition() {
             </div>
           );
         }}
-      </QueryState>
+      </QueryState></>}
     </>
   );
 }

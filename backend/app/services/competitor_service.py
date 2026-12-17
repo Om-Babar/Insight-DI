@@ -19,7 +19,8 @@ from typing import Dict, List, Tuple, Optional, Any
 from datetime import datetime, date, timezone
 import pandas as pd
 import numpy as np
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlsplit
+from pathlib import Path
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
@@ -510,8 +511,13 @@ class ApifyClient:
     BASE_URL = "https://api.apify.com/v2"
 
     @classmethod
+    def token(cls):
+        path = Path("/run/insightdi/apify.key")
+        return settings.APIFY_API_TOKEN.strip() or (path.read_text().strip() if path.is_file() else "")
+
+    @classmethod
     def is_configured(cls) -> bool:
-        return bool(settings.APIFY_API_TOKEN and settings.APIFY_API_TOKEN.strip())
+        return bool(cls.token())
 
     @classmethod
     def run_actor(
@@ -524,7 +530,7 @@ class ApifyClient:
         Executes an Apify Actor with bounded execution and retrieves dataset items.
         Returns (success: bool, status_message: str, items: List[dict]).
         """
-        token = settings.APIFY_API_TOKEN.strip() if settings.APIFY_API_TOKEN else ""
+        token = cls.token()
         if not token:
             return False, "APIFY_API_TOKEN is not configured in backend environment.", []
 
@@ -532,56 +538,24 @@ class ApifyClient:
             return False, "httpx library is required for Apify collection.", []
 
         formatted_actor_id = actor_id.replace("/", "~")
-        run_url = f"{cls.BASE_URL}/acts/{formatted_actor_id}/runs?token={token}"
-
+        url = f"{cls.BASE_URL}/acts/{formatted_actor_id}/run-sync-get-dataset-items"
+        limit = input_data.get("results_wanted", input_data.get("maxItemsPerStartUrl", 3))
         try:
-            with httpx.Client(timeout=15.0) as client:
-                resp = client.post(run_url, json=input_data)
-                if resp.status_code in (401, 403):
-                    return False, f"Apify authentication failed ({resp.status_code}): Invalid token or unauthorized Actor.", []
-                if resp.status_code == 404:
-                    return False, f"Apify Actor '{actor_id}' not found.", []
-                resp.raise_for_status()
-
-                run_data = resp.json().get("data", {})
-                run_id = run_data.get("id")
-                dataset_id = run_data.get("defaultDatasetId")
-                status = run_data.get("status")
-
-                if not run_id:
-                    return False, "Invalid response from Apify: missing run_id.", []
-
-                poll_url = f"{cls.BASE_URL}/actor-runs/{run_id}?token={token}"
-                start_time = time.time()
-                while status in ("READY", "RUNNING") and (time.time() - start_time) < timeout_seconds:
-                    time.sleep(2.0)
-                    poll_resp = client.get(poll_url)
-                    if poll_resp.status_code == 200:
-                        run_info = poll_resp.json().get("data", {})
-                        status = run_info.get("status")
-                        dataset_id = run_info.get("defaultDatasetId") or dataset_id
-                    else:
-                        break
-
-                if status != "SUCCEEDED":
-                    return False, f"Apify Actor run ended with status '{status}' (timed out or failed).", []
-
-                if not dataset_id:
-                    return False, "Apify run succeeded but no dataset ID was returned.", []
-
-                dataset_url = f"{cls.BASE_URL}/datasets/{dataset_id}/items?token={token}&clean=true&limit=15"
-                items_resp = client.get(dataset_url)
-                items_resp.raise_for_status()
-                items = items_resp.json()
-                if isinstance(items, list):
-                    return True, f"Successfully collected {len(items)} items from Apify.", items
-                return True, "No items returned in dataset.", []
-
+            response = httpx.post(
+                url, headers={"Authorization": f"Bearer {token}"}, json=input_data,
+                params={"maxTotalChargeUsd": "0.05", "limit": limit, "timeout": timeout_seconds},
+                timeout=timeout_seconds + 15,
+            )
+            if response.status_code not in (200, 201):
+                return False, f"Apify returned HTTP {response.status_code}. Check the actor run.", []
+            rows = response.json()
+            if isinstance(rows, list):
+                return True, "Completed", rows[:limit]
         except httpx.TimeoutException:
-            return False, f"Apify request timed out after {timeout_seconds}s.", []
-        except Exception as e:
-            logger.error(f"Apify Actor execution error: {e}")
-            return False, f"Apify collection error: {str(e)}", []
+            return False, "Apify timed out. Check the actor run before retrying.", []
+        except (httpx.HTTPError, ValueError):
+            return False, "Unable to read Apify results.", []
+        return False, "Unexpected actor response.", []
 
     @classmethod
     def normalize_item(cls, raw: Dict[str, Any], platform: str) -> Optional[ScrapedCompetitorItem]:
@@ -614,6 +588,9 @@ class ApifyClient:
         # Price - strict: never convert missing or 0 to a valid price
         price: Optional[float] = None
         raw_price = raw.get("price") or raw.get("offerPrice") or raw.get("current_price") or raw.get("selling_price")
+        currency = raw_price.get("currency") if isinstance(raw_price, dict) else raw.get("currency")
+        if currency and currency not in ("INR", "\u20b9", "Rs", "Rs."):
+            return None
         if isinstance(raw_price, dict):
             raw_price = raw_price.get("value") or raw_price.get("amount")
 
@@ -674,7 +651,7 @@ class ApifyClient:
 
         # Review count
         review_count: Optional[int] = None
-        raw_reviews = raw.get("reviewsCount") or raw.get("reviewCount") or raw.get("ratingsTotal") or raw.get("reviews")
+        raw_reviews = next((raw[k] for k in ("reviewsCount", "review_count", "reviewCount", "reviews") if raw.get(k) is not None), None)
         if isinstance(raw_reviews, int) and raw_reviews >= 0:
             review_count = raw_reviews
         elif isinstance(raw_reviews, str):
@@ -692,7 +669,7 @@ class ApifyClient:
         elif in_stock_bool is True or "in stock" in raw_stock:
             stock_status = "In Stock"
         else:
-            stock_status = "In Stock" if price > 0 else "Unknown"
+            stock_status = "Unknown"
 
         # URL
         url = raw.get("url") or raw.get("productUrl") or raw.get("link") or ""
@@ -701,7 +678,17 @@ class ApifyClient:
             if asin and platform == "amazon":
                 url = f"https://www.amazon.in/dp/{asin}"
             else:
-                url = f"https://www.{platform}.com"
+                url = ""
+        if url:
+            host = urlsplit(url).hostname or ""
+            domain = "amazon.in" if platform == "amazon" else "flipkart.com"
+            if not url.startswith("https://") or not (host == domain or host.endswith("." + domain)):
+                return None
+        seller = raw.get("seller")
+        shipping = raw.get("shippingPrice", raw.get("delivery_charge"))
+        if isinstance(shipping, dict):
+            shipping = shipping.get("value")
+        code = raw.get("asin") or raw.get("listing_id") or raw.get("id")
 
         return ScrapedCompetitorItem(
             platform=platform,
@@ -714,7 +701,10 @@ class ApifyClient:
             review_count=review_count,
             stock_status=stock_status,
             product_url=url,
-            image_url=raw.get("thumbnail") or raw.get("imageUrl") or raw.get("image"),
+            seller=seller.get("name") if isinstance(seller, dict) else seller if isinstance(seller, str) else None,
+            delivery_charge=shipping if isinstance(shipping, (int,float)) and shipping >= 0 else None,
+            listing_id=str(code) if code else None,
+            image_url=raw.get("thumbnailImage") or raw.get("image_url") or raw.get("thumbnail") or raw.get("imageUrl") or raw.get("image"),
             scraped_at=datetime.now(timezone.utc).isoformat(),
         )
 
@@ -747,163 +737,9 @@ class CompetitorService:
 
     @staticmethod
     def run_live_scrape(db: Session, request: ScrapeRequest) -> FullScrapeResponse:
-        """
-        Execute controlled scraping across requested platforms.
-        Prevents duplicate concurrent requests, checks Apify configuration,
-        and saves genuine validated observations into the competitors table.
-        """
-        global _scrape_lock
-
-        # Concurrency / Debounce guard
-        if _scrape_lock["is_running"]:
-            logger.info("Scrape request rejected: A collection job is already in progress.")
-            return FullScrapeResponse(
-                total_items_scraped=0,
-                platforms_scraped=request.platforms,
-                scrape_results=[
-                    ScrapeResponse(
-                        platform=p,
-                        keyword_or_product="in_progress",
-                        items_found=0,
-                        results=[],
-                        scrape_duration_ms=0,
-                    )
-                    for p in request.platforms
-                ],
-                matched_to_catalog=0,
-            )
-
-        _scrape_lock["is_running"] = True
-        _scrape_lock["last_run_timestamp"] = datetime.now(timezone.utc).isoformat()
-        _scrape_lock["last_status"] = "running"
-        _scrape_lock["last_message"] = "Collecting competitor product data..."
-
-        try:
-            search_terms: List[str] = []
-            if request.product_ids:
-                for pid in request.product_ids[:5]:
-                    row = db.execute(
-                        text("SELECT product_name, category, brand FROM products WHERE product_id = :pid"),
-                        {"pid": pid},
-                    ).first()
-                    if row:
-                        term = f"{row.brand} {row.product_name}" if row.brand else row.product_name
-                        search_terms.append(term)
-
-            if request.keywords:
-                search_terms.extend(request.keywords[:3])
-
-            if not search_terms:
-                sample_rows = db.execute(
-                    text("SELECT product_name, brand FROM products LIMIT 3")
-                ).fetchall()
-                search_terms = [
-                    f"{r.brand} {r.product_name}" if r.brand else r.product_name
-                    for r in sample_rows
-                ]
-
-            all_results: List[ScrapeResponse] = []
-            total_scraped = 0
-            all_scraped_items: List[ScrapedCompetitorItem] = []
-
-            if ApifyClient.is_configured():
-                for term in search_terms:
-                    for platform in request.platforms:
-                        start_ts = time.time()
-                        actor_id = settings.APIFY_AMAZON_ACTOR_ID if platform == "amazon" else settings.APIFY_FLIPKART_ACTOR_ID
-                        if platform == "amazon":
-                            actor_input = {
-                                "categoryOrProductUrls": [{"url": f"https://www.amazon.in/s?k={quote_plus(term)}"}],
-                                "maxItemsPerStartUrl": min(request.max_results_per_keyword, 5),
-                                "proxyCountry": "IN",
-                            }
-                        else:
-                            # shahidirfan/flipkart-product-scraper expects keyword or startUrl
-                            if term.startswith("http"):
-                                actor_input = {
-                                    "startUrl": term,
-                                    "maxItems": min(request.max_results_per_keyword, 5),
-                                }
-                            else:
-                                actor_input = {
-                                    "keyword": term,
-                                    "maxItems": min(request.max_results_per_keyword, 5),
-                                }
-
-                        success, msg, raw_items = ApifyClient.run_actor(actor_id, actor_input, timeout_seconds=30)
-                        items: List[ScrapedCompetitorItem] = []
-                        if success:
-                            for raw in raw_items:
-                                normalized = ApifyClient.normalize_item(raw, platform)
-                                if normalized:
-                                    items.append(normalized)
-                            if items:
-                                _scrape_lock[f"{platform}_status"] = "fresh"
-                                _scrape_lock[f"{platform}_last_successful"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-                                _scrape_lock[f"{platform}_products_collected"] = len(items)
-                                _scrape_lock[f"{platform}_error"] = None
-                            else:
-                                _scrape_lock[f"{platform}_status"] = "stale"
-                        else:
-                            logger.warning(f"Apify {platform} scrape for '{term}' reported: {msg}")
-                            _scrape_lock[f"{platform}_status"] = "failed"
-                            _scrape_lock[f"{platform}_error"] = msg
-                            _scrape_lock["last_error"] = msg
-
-                        elapsed_ms = int((time.time() - start_ts) * 1000)
-                        total_scraped += len(items)
-                        all_scraped_items.extend(items)
-
-                        all_results.append(
-                            ScrapeResponse(
-                                platform=platform,
-                                keyword_or_product=term,
-                                items_found=len(items),
-                                results=items,
-                                scrape_duration_ms=elapsed_ms,
-                            )
-                        )
-                _scrape_lock["last_status"] = "completed" if total_scraped > 0 else "completed_no_items"
-                _scrape_lock["last_message"] = f"Live collection completed. {total_scraped} valid items collected."
-            else:
-                logger.info("APIFY_API_TOKEN is not configured. Preserving authoritative database baseline.")
-                _scrape_lock["amazon_status"] = "unconfigured"
-                _scrape_lock["flipkart_status"] = "unconfigured"
-                _scrape_lock["last_status"] = "unconfigured"
-                _scrape_lock["last_message"] = (
-                    "APIFY_API_TOKEN is not configured in backend environment. "
-                    "Marketplace live collection requires a valid API token with authorized Actor access. "
-                    "Displaying verified warehouse baseline observations."
-                )
-
-                for term in search_terms:
-                    for platform in request.platforms:
-                        all_results.append(
-                            ScrapeResponse(
-                                platform=platform,
-                                keyword_or_product=term,
-                                items_found=0,
-                                results=[],
-                                scrape_duration_ms=0,
-                            )
-                        )
-
-            # Auto-match to catalog if any items collected
-            catalog = CompetitorService._get_catalog_products(db)
-            matches = CompetitorMatcher.match_scraped_to_catalog(all_scraped_items, catalog) if all_scraped_items else []
-
-            # Persist matched observations
-            if matches:
-                CompetitorService._persist_scrape_observations(db, matches)
-
-            return FullScrapeResponse(
-                total_items_scraped=total_scraped,
-                platforms_scraped=list(set(request.platforms)),
-                scrape_results=all_results,
-                matched_to_catalog=len(matches),
-            )
-        finally:
-            _scrape_lock["is_running"] = False
+        """Collect independent daily snapshots without modifying warehouse comparisons."""
+        from app.services.marketplace import collect
+        return collect(db, request, ApifyClient)
 
     @staticmethod
     def _get_catalog_products(db: Session) -> List[Dict[str, Any]]:
@@ -921,67 +757,6 @@ class CompetitorService:
             }
             for r in rows
         ]
-
-    @staticmethod
-    def _persist_scrape_observations(db: Session, matches: List[CompetitorMatchResult]) -> int:
-        """Insert matched scrape results into the competitors table with deduplication."""
-        inserted = 0
-        today_str = date.today().isoformat()
-        for m in matches:
-            comp_name = f"{m.competitor_platform.title()} - {(m.competitor_brand or 'Seller')}"
-            try:
-                existing = db.execute(
-                    text("SELECT competitor_id FROM competitors WHERE product_id = :pid AND competitor_name = :cn AND date = :dt"),
-                    {"pid": m.internal_product_id, "cn": comp_name, "dt": today_str}
-                ).first()
-
-                if existing:
-                    db.execute(
-                        text("""
-                            UPDATE competitors 
-                            SET competitor_price = :cp, competitor_discount = :cd, competitor_rating = :cr, 
-                                availability = :av, competitor_url = :curl, review_count = :rc
-                            WHERE competitor_id = :cid
-                        """),
-                        {
-                            "cid": existing.competitor_id,
-                            "cp": m.competitor_price,
-                            "cd": m.competitor_discount_pct,
-                            "cr": m.competitor_rating,
-                            "av": m.competitor_stock_status,
-                            "curl": m.competitor_url,
-                            "rc": m.competitor_review_count,
-                        }
-                    )
-                else:
-                    comp_id = f"LIVE_{m.competitor_platform.upper()}_{m.internal_product_id}_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}_{inserted}"
-                    db.execute(
-                        text("""
-                            INSERT INTO competitors (competitor_id, date, product_id, competitor_name, competitor_price,
-                                competitor_discount, competitor_rating, availability, competitor_url, review_count)
-                            VALUES (:cid, :dt, :pid, :cn, :cp, :cd, :cr, :av, :curl, :rc)
-                        """),
-                        {
-                            "cid": comp_id,
-                            "dt": today_str,
-                            "pid": m.internal_product_id,
-                            "cn": comp_name,
-                            "cp": m.competitor_price,
-                            "cd": m.competitor_discount_pct,
-                            "cr": m.competitor_rating,
-                            "av": m.competitor_stock_status,
-                            "curl": m.competitor_url,
-                            "rc": m.competitor_review_count,
-                        },
-                    )
-                inserted += 1
-            except Exception as e:
-                logger.debug(f"Competitor insert skipped: {e}")
-        db.commit()
-        return inserted
-
-
-    # ── Price Benchmark ──────────────────────────────────────────
 
     @staticmethod
     def get_price_benchmark(
@@ -1432,7 +1207,7 @@ class CompetitorService:
                         match_confidence=0.96 if "amazon" in amz_o.competitor_name.lower() else 0.88,
                         url=amz_o.competitor_url or f"https://www.amazon.in/dp/{pid}",
                         collected_at=str(amz_o.date),
-                        status="fresh" if amz_status == "fresh" else "stale",
+                        status="stale",
                     )
                 )
 
@@ -1451,7 +1226,7 @@ class CompetitorService:
                         match_confidence=0.94 if "flipkart" in fk_o.competitor_name.lower() else 0.85,
                         url=fk_o.competitor_url or f"https://www.flipkart.com/product/{pid}",
                         collected_at=str(fk_o.date),
-                        status="fresh" if fk_status == "fresh" else "stale",
+                        status="stale",
                     )
                 )
 

@@ -37,7 +37,10 @@ async def lifespan(app: FastAPI):
                 """))
     except Exception as e:
         logger.error(f"Error creating database tables or compatibility functions: {e}")
+    from app.watch import start
+    stop = start(engine)
     yield
+    stop.set()
     logger.info("Shutting down InsightDI API Server...")
 
 

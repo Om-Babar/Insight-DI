@@ -100,7 +100,7 @@ def evaluate_statistical_fidelity(
     
     # 5. Product Rating Normality / Distribution Sanity (Shapiro-Wilk / KS test)
     ratings = products_df["rating"]
-    ks_stat, ks_p = stats.kstest(ratings, 'norm', args=(ratings.mean(), ratings.std()))
+    ks_stat, ks_p = stats.kstest((ratings - ratings.mean()) / ratings.std(), 'norm')
     report["metrics"]["rating_distribution_ks_test"] = {
         "statistic": round(float(ks_stat), 4),
         "p_value": round(float(ks_p), 4),

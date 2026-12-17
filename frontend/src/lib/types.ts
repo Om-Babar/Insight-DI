@@ -105,6 +105,18 @@ export interface ModelScore {
 }
 
 export interface ForecastData {
+  has_previous?: boolean;
+  comparison?: {
+    year_total: number | null; year_pct: number | null; matched_days: number;
+    adjusted_pct: number; adjusted_previous: number; adjusted_forecast: number;
+    changes: Record<string, number>; scenario: boolean; scenario_delta: number; calendar_available: boolean;
+    events: {name:string; date:string; start:string; discount:number|null; confirmed:boolean}[];
+  };
+  drivers?: Record<string, number>;
+  festivalDrivers?: Record<string, Record<string,number>>;
+  dailyDrivers?: Record<string, Record<string, number>>;
+  scheduled?: number;
+  wape?: number;
   model: string;
   horizon_days: number;
   generated_at: string;
@@ -208,10 +220,10 @@ export interface RcaInvestigationSummary {
   metric_label: string;
   unit: "currency" | "number" | "percent";
   current_value: number;
-  previous_value: number;
-  absolute_change: number;
-  percent_change: number;
-  severity: "critical_drop" | "moderate_drop" | "stable" | "positive_lift" | "surge";
+  previous_value: number | null;
+  absolute_change: number | null;
+  percent_change: number | null;
+  severity: "unavailable" | "critical_drop" | "moderate_drop" | "stable" | "positive_lift" | "surge";
   period_current_label: string;
   period_previous_label: string;
   simple_explanation: string;
@@ -250,11 +262,11 @@ export interface RcaFinancialImpact {
   is_additive_waterfall: boolean;
   title: string;
   subtitle: string;
-  baseline_value: number;
+  baseline_value: number | null;
   final_value: number;
-  total_change: number;
+  total_change: number | null;
   steps: RcaWaterfallStep[];
-  unexplained_residual: number;
+  unexplained_residual: number | null;
   reconciliation_verified: boolean;
   reconciliation_note: string;
 }
@@ -263,11 +275,11 @@ export interface RcaBreakdownItem {
   id: string;
   name: string;
   secondary_info?: string;
-  current_val: number;
-  previous_val: number;
-  abs_change: number;
-  pct_change: number;
-  share_pct: number;
+  current_val: number | null;
+  previous_val: number | null;
+  abs_change: number | null;
+  pct_change: number | null;
+  share_pct: number | null;
   status?: string;
 }
 
@@ -279,14 +291,19 @@ export interface RcaBusinessImpact {
 }
 
 export interface RcaDailyAnomaly {
+  method: string;
+  mad: number|null;
+  robust_z: number|null;
+  isolation_score: number|null;
+  signals: string[];
   date: string;
   day_name: string;
   actual: number;
   expected: number;
   deviation_abs: number;
-  deviation_pct: number;
-  is_anomaly: boolean;
-  severity: "critical" | "warning" | "normal";
+  deviation_pct: number | null;
+  is_anomaly: boolean | null;
+  severity: "critical" | "warning" | "normal" | "unscored";
   flag?: number | null;
   related_events_count?: number;
 }
@@ -330,23 +347,28 @@ export interface RcaAdvancedAnalysis {
   r2_fit: number;
 }
 
+export interface Discovery {
+  model?: {base:number; estimate:number; residual:number; factors:Array<{name:string; impact:number}>};
+  reasons?: {
+    actual:number; expected:number; placed:number; usual_placed:number;
+    cancellations:number; usual_cancellations:number; promotions:string[];
+    factors:Array<{name:string; before:number; after:number; impact:number; unit:string}>;
+  };
+  days:number;
+  adjustment:number;
+  change:number;
+  deviation:number;
+  groups:Record<string, Array<{key:string; label:string; actual:number; usual:number; delta:number; effect:string}>>;
+}
+
 export interface RcaData {
-  controls?: RcaInvestigationControls;
-  summary?: RcaInvestigationSummary;
-  factor_cards?: RcaFactorCard[];
-  financial_impact?: RcaFinancialImpact;
-  business_impact?: RcaBusinessImpact;
-  unusual_activity?: RcaDailyAnomaly[];
-  event_timeline?: RcaTimelineEvent[];
-  next_steps?: RcaNextStep[];
-  advanced_analysis?: RcaAdvancedAnalysis;
-  problem: { title: string; metric: string; change_pct: number; period: string; summary: string };
-  main_cause: { factor: string; contribution_pct: number; explanation: string };
-  factors: { factor: string; contribution_pct: number; direction: "negative" | "positive"; explanation: string }[];
-  waterfall: { name: string; value: number }[];
-  anomalies: { date: string; value: number; expected: number; anomaly: boolean }[];
-  shap: { feature: string; importance: number }[];
-  model_info: { model: string; samples: number; r2: number };
+  controls:RcaInvestigationControls;
+  summary: RcaInvestigationSummary;
+  metrics: {current: Record<string,number|null>; previous: Record<string,number|null>};
+  financial_impact: RcaFinancialImpact;
+  business_impact: RcaBusinessImpact;
+  unusual_activity: RcaDailyAnomaly[];
+  event_timeline: RcaTimelineEvent[];
 }
 
 export interface Recommendation {
@@ -430,6 +452,9 @@ export interface UploadHistoryItem {
 }
 
 export interface ReportItem {
+  summary: string;
+  pdf: string;
+  csv: string;
   id: string;
   type: string;
   from: string;

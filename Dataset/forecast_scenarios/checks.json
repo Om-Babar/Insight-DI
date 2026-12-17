@@ -1,0 +1,19 @@
+{
+  "accepted": 299089,
+  "rejected": 911,
+  "normal_loss_pct": 0.026670744327132682,
+  "delay_loss_pct": 4.448464853934976,
+  "daily_orders_apr_aug": {
+    "2021": 204.25,
+    "2022": 175.95,
+    "2023": 253.31
+  },
+  "daily_orders_pay_window": {
+    "false": 215.48,
+    "true": 242.3
+  },
+  "daily_orders_sale": {
+    "false": 224.4,
+    "true": 506.79
+  }
+}
